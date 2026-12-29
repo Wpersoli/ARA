@@ -45,10 +45,10 @@ async function loginBusiness(req) {
 }
 async function newSession(email) {
   const token = randomBytes(32).toString('hex');
-  const expires_at = new Date(Date.now() + 86400000).toISOString();
+  const expires_at = new Date(Date.now() + 7 * 86400000).toISOString();
   const { error } = await supabase.from('ara_sessions').insert({ token_hash: sha(token), email, expires_at });
   if (error) throw error;
-  return `session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400`;
+  return `session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`;
 }
 function normalized(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function faqPairs(value) {
