@@ -1,4 +1,19 @@
 const revealItems = document.querySelectorAll('.reveal');
+const ticker = document.querySelector('.ticker');
+if (ticker) {
+  const toggleTicker = () => {
+    const paused = ticker.classList.toggle('is-paused');
+    ticker.setAttribute('aria-pressed', String(paused));
+    ticker.setAttribute('aria-label', paused ? 'Retomar letreiro' : 'Pausar letreiro');
+  };
+  ticker.addEventListener('click', toggleTicker);
+  ticker.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      toggleTicker();
+    }
+  });
+}
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
