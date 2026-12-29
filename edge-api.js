@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { fiscalProfile } from './fiscal.js';
