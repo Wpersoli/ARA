@@ -52,10 +52,29 @@
     event.preventDefault(); status.textContent = 'Verificando...';
     try {
       await request('/api/login-code',{challenge,code:codeForm.elements.code.value});
-      location.href = '/painel';
+      const check = await fetch('/api/me', { credentials:'same-origin', cache:'no-store' });
+      if (!check.ok) throw new Error('Não foi possível manter a sessão. Verifique se os cookies do site estão permitidos.');
+      location.replace('/painel');
     } catch (error) { status.textContent = error.message; }
   };
-  document.querySelectorAll('a.nav-login').forEach(link => link.addEventListener('click',event => { event.preventDefault(); window.openAraLogin(); }));
-  if (location.pathname === '/painel' && location.hash === '#login') window.openAraLogin();
+  document.querySelectorAll('a.nav-login').forEach(link => link.addEventListener('click',event => { if (link.dataset.authenticated === 'true') return; event.preventDefault(); window.openAraLogin(); }));
+  async function restoreSession() {
+    try {
+      const response = await fetch('/api/me', { credentials:'same-origin', cache:'no-store' });
+      if (!response.ok) {
+        if (location.pathname === '/painel' && location.hash === '#login') window.openAraLogin();
+        return;
+      }
+      document.querySelectorAll('a.nav-login').forEach(link => {
+        link.dataset.authenticated = 'true';
+        link.href = '/painel';
+        link.innerHTML = 'MINHA ÁREA';
+      });
+      if (location.pathname === '/painel' && location.hash === '#login') history.replaceState(null, '', '/painel');
+    } catch {
+      if (location.pathname === '/painel' && location.hash === '#login') window.openAraLogin();
+    }
+  }
+  void restoreSession();
 })();
 
