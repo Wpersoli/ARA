@@ -22,7 +22,7 @@ O plano **Business** usa o número do próprio cliente e sua conexão com a What
 
 ## Publicação
 
-A Vercel executa `node build-static.js` e publica apenas os arquivos da pasta `dist/` (home, painel, estilos, scripts e artes). O arquivo `vercel.json` encaminha `/api/*` e `/webhook*` para a Edge Function `ara-api` da Supabase. A função `edge-api.js` usa o banco Supabase para contas, sessões, planos, contatos e contadores do Lite. As tabelas são criadas por `schema.sql`, `schema-followup.sql` e `schema-admin.sql`, nessa ordem. Os valores reais do número central e do administrador são configurados no banco, fora do GitHub.
+A Vercel executa `node build-static.js` e publica apenas os arquivos da pasta `dist/` (home, painel, estilos, scripts e artes). O arquivo `vercel.json` encaminha `/api/*` e `/webhook*` para a Edge Function `ara-api` da Supabase. A função `edge-api.js` usa o banco Supabase para contas, sessões, planos, contatos e contadores do Lite. As tabelas são criadas por `schema.sql`, `schema-followup.sql`, `schema-admin.sql` e `schema-index.sql`, nessa ordem. Os valores reais do número central e do administrador são configurados no banco, fora do GitHub. As tabelas têm RLS habilitado sem políticas públicas; apenas a função do servidor usa a chave de serviço.
 
 Os comandos locais abaixo usam `server.js` e os arquivos em `data/` para desenvolvimento. O site publicado usa a Edge Function e o banco; suas sessões e dados não dependem do computador local.
 
