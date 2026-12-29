@@ -223,3 +223,10 @@
  .studio-hero-inner{height:auto;min-height:calc(100svh - 104px)}
  .studio-art{height:min(70vw,34svh)}
 }
+
+@media(max-width:760px){
+ .studio-hero-inner{height:auto;min-height:0}
+ .studio-art{height:auto;aspect-ratio:994/887;max-height:43svh}
+ .studio-art img{position:absolute;inset:0;object-fit:contain}
+ .studio-copy{flex:none;justify-content:flex-start;padding:10px 14px 18px}
+}
