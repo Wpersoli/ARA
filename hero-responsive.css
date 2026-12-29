@@ -11,15 +11,17 @@
   position: absolute;
   inset: -48px;
   z-index: -1;
-  background: url("/assets/ara-hero.png") center / cover no-repeat;
+  background: url("/assets/ara-hero-wide.png") center / cover no-repeat;
   filter: blur(32px) brightness(.36);
   pointer-events: none;
 }
 
 .hero-frame {
-  width: min(100%, calc(150vh - 124.5px), 1536px);
-  width: min(100%, calc(150svh - 124.5px), 1536px);
-  aspect-ratio: 3 / 2;
+  width: 100%;
+  max-width: 2061px;
+  max-height: calc(100vh - 83px);
+  max-height: calc(100svh - 83px);
+  aspect-ratio: 2061 / 763;
   margin-inline: auto;
   overflow: hidden;
   box-shadow: 0 18px 60px #0008;
@@ -28,18 +30,37 @@
 .hero-image {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   max-width: none;
   margin: 0;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
+  aspect-ratio: 2061 / 763;
+  object-fit: cover;
   filter: none;
 }
 
+.hero-hotspot {
+  left: 20.5%;
+  top: 70.5%;
+  width: 25%;
+  height: 14%;
+}
+
 @media (max-width: 760px) {
+  .visual-hero::before {
+    background-image: url("/assets/ara-hero.png");
+  }
+
   .hero-frame {
     width: min(100%, calc(150vh - 103.5px), 1536px);
     width: min(100%, calc(150svh - 103.5px), 1536px);
+    max-height: none;
+    aspect-ratio: 3 / 2;
+  }
+
+  .hero-image {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
   }
 }
 
