@@ -27,6 +27,12 @@ async function readInput(req) {
   if (text.length > 65536) throw new Error('Corpo excede 64 KB');
   return JSON.parse(text || '{}');
 }
+async function authAllowed(req) {
+  const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown').split(',')[0].trim();
+  const { data, error } = await supabase.rpc('ara_auth_allowed', { p_key: sha('auth:' + ip), p_limit: 30 });
+  if (error) throw error;
+  return data === true;
+}
 function sessionToken(req) { return /(?:^|;\s*)session=([^;]+)/.exec(req.headers.get('cookie') || '')?.[1] || null; }
 async function loginBusiness(req) {
   const token = sessionToken(req);
@@ -147,6 +153,9 @@ async function webhook(req, path, url) {
   return json({ ok: true });
 }
 async function api(req, path) {
+  if (req.method === 'POST' && ['/api/login','/api/signup'].includes(path) && !await authAllowed(req)) {
+    return json({ error: 'Muitas tentativas. Tente novamente em 15 minutos.' }, 429, { 'retry-after': '900' });
+  }
   if (req.method === 'POST' && path === '/api/demo') {
     const question = String((await readInput(req)).question || '').trim().slice(0,2000);
     return question ? json({ reply: generateReply(question, demoBusiness) }) : json({ error: 'Digite uma pergunta' }, 400);
