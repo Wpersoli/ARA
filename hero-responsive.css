@@ -258,3 +258,4 @@
 .hero-slide:nth-child(3){--slide-art:url('/assets/ara-slide-chat.jpg')}
 .studio-art.hero-carousel .hero-slide img{mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 125%)}
 .studio-art.hero-carousel .hero-slide img{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:auto;height:100%;max-width:100%;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 9%,#000 90%,transparent)}
+.studio-copy{position:relative;z-index:2;isolation:isolate}
