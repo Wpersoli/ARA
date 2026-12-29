@@ -62,19 +62,51 @@
     try {
       const response = await fetch('/api/me', { credentials:'same-origin', cache:'no-store' });
       if (!response.ok) {
+        const widget = document.querySelector('.ara-user-actions');
+        if (widget) {
+          const parent = widget.parentElement;
+          widget.remove();
+          Array.from(parent.children).forEach(el => el.hidden = false);
+        }
         if (location.pathname === '/painel' && location.hash === '#login') window.openAraLogin();
         return;
       }
-      document.querySelectorAll('a.nav-login').forEach(link => {
-        link.dataset.authenticated = 'true';
-        link.href = '/painel';
-        link.innerHTML = 'MINHA ÁREA';
-      });
+      const actions = document.querySelector('.nav-actions');
+      if (actions && !actions.querySelector('.ara-user-actions')) {
+        const original = Array.from(actions.children);
+        original.forEach(el => el.hidden = true);
+        const widget = document.createElement('div');
+        widget.className = 'ara-user-actions';
+        widget.innerHTML = '<a class="ara-user-avatar" href="/perfil" aria-label="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M3 21v-2a9 9 0 0 1 18 0v2z"/></svg></a><button class="ara-user-logout" type="button">Sair</button>';
+        actions.append(widget);
+        fetch('/api/profile', { credentials:'same-origin', cache:'no-store' }).then(r => r.ok ? r.json() : null).then(data => {
+          const avatar = widget.querySelector('.ara-user-avatar');
+          if (data?.profile?.avatar) {
+            const image = document.createElement('img');
+            image.src = data.profile.avatar;
+            image.alt = '';
+            avatar.replaceChildren(image);
+          }
+        }).catch(() => {});
+        widget.querySelector('button').onclick = async () => {
+          const button = widget.querySelector('button');
+          button.disabled = true;
+          try {
+            const response = await fetch('/api/logout', { method:'POST', credentials:'same-origin' });
+            if (!response.ok && response.status !== 401) throw new Error();
+            location.replace('/');
+          } catch {
+            button.disabled = false;
+            button.textContent = 'Tentar sair';
+          }
+        };
+      }
       if (location.pathname === '/painel' && location.hash === '#login') history.replaceState(null, '', '/painel');
     } catch {
       if (location.pathname === '/painel' && location.hash === '#login') window.openAraLogin();
     }
   }
+  window.addEventListener('pageshow', event => { if (event.persisted) void restoreSession(); });
   void restoreSession();
 })();
 

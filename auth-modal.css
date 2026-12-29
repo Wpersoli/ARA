@@ -22,3 +22,13 @@
 .registration .show-password{display:flex;align-items:center;gap:8px}
 .google-option{display:inline-block;border:1px solid #427854;border-radius:12px;padding:12px 18px;color:#baff82;text-decoration:none}
 
+
+.nav-actions [hidden]{display:none!important}
+.ara-user-actions{display:flex;align-items:center;gap:14px}
+.ara-user-avatar{width:42px;height:42px;display:grid;place-items:center;overflow:hidden;border:1px solid #75fa80;border-radius:50%;background:#078735;color:#fff;flex:none;transition:box-shadow .2s}
+.ara-user-avatar:hover,.ara-user-avatar:focus-visible{box-shadow:0 0 0 4px #4bfa5940}
+.ara-user-avatar svg{width:25px;height:25px}
+.ara-user-avatar img{width:100%;height:100%;object-fit:cover}
+.ara-user-logout{border:0;background:transparent;color:#ecfff0;font:700 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px}
+.ara-user-logout:hover{color:#84ff66}
+@media(max-width:600px){.ara-user-actions{gap:5px}.ara-user-avatar{width:35px;height:35px}.ara-user-logout{font-size:13px;padding:5px}}
