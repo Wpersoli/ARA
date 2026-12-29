@@ -216,6 +216,7 @@ document.querySelector('#refresh-contacts').addEventListener('click', loadContac
 document.querySelector('#auth-form').addEventListener('submit', async event => {
   event.preventDefault();
   const action = googleToken ? 'google' : event.submitter?.dataset.action || 'signup';
+  if (action === 'login') { window.openAraLogin(); return; }
   const data = Object.fromEntries(new FormData(event.currentTarget).entries());
   if (googleToken) data.accessToken = googleToken;
   const status = document.querySelector('#auth-status');

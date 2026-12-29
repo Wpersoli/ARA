@@ -1,4 +1,5 @@
 const revealItems = document.querySelectorAll('.reveal');
+document.querySelectorAll('.nav-cta, .plan-card a[href="/painel"]').forEach(link => { link.href = '/cadastro'; });
 const ticker = document.querySelector('.ticker');
 if (ticker) {
   const toggleTicker = () => {

@@ -154,6 +154,17 @@ async function webhook(req, path, url) {
   return json({ ok: true });
 }
 async function api(req, path) {
+  if (req.method === 'POST' && path === '/api/login-code') {
+    if (!await authAllowed(req)) return json({ error: 'Tente novamente mais tarde.' },429);
+    const input = await readInput(req);
+    const id = String(input.challenge || '');
+    const code = String(input.code || '');
+    if (!/^[a-f0-9]{64}$/.test(id) || !/^\d{6}$/.test(code)) return json({ error: 'Código inválido.' },400);
+    const { data: email, error } = await supabase.rpc('ara_verify_challenge', { p_id:id, p_hash:sha(id + code) });
+    if (error) throw error;
+    if (!email) return json({ error: 'Código inválido ou expirado.' },401);
+    return json(accountResult(await one('ara_businesses','email',email),await settings()),200,{ 'set-cookie':await newSession(email) });
+  }
   if (req.method === 'POST' && path === '/api/google') {
     if (!await authAllowed(req)) return json({ error: 'Tente novamente mais tarde.' }, 429);
     const input = await readInput(req);
@@ -207,7 +218,19 @@ async function api(req, path) {
     const password = String(input.password || '');
     const given = selected ? await hashPassword(password, selected.salt) : '';
     if (!selected || !timingSafeEqual(Buffer.from(given,'hex'),Buffer.from(selected.password_hash,'hex'))) return json({ error: 'Credenciais inválidas' }, 401);
-    return json(accountResult(selected, await settings()), 200, { 'set-cookie': await newSession(email) });
+    const apiKey = Deno.env.get('BREVO_API_KEY');
+    const sender = Deno.env.get('BREVO_SENDER_EMAIL');
+    if (!apiKey || !sender) return json({ error: 'Envio do código por e-mail ainda não configurado. Entre em contato com o suporte.' },503);
+    const challenge = randomBytes(32).toString('hex');
+    const code = String(parseInt(randomBytes(4).toString('hex'),16) % 1000000).padStart(6,'0');
+    const { error } = await supabase.from('ara_login_challenges').insert({ id:challenge, email, code_hash:sha(challenge + code), expires_at:new Date(Date.now()+600000).toISOString() });
+    if (error) throw error;
+    const sent = await fetch('https://api.brevo.com/v3/smtp/email', { method:'POST', headers:{ 'api-key':apiKey, 'content-type':'application/json' }, body:JSON.stringify({ sender:{name:'ARA',email:sender}, to:[{email}], subject:'Código de acesso ARA', textContent:'Seu código de acesso é ' + code + '. Expira em 10 minutos. Se não solicitou, ignore.' }) });
+    if (!sent.ok) {
+      await supabase.from('ara_login_challenges').delete().eq('id',challenge);
+      return json({ error:'Não foi possível enviar o código. Tente novamente mais tarde.' },503);
+    }
+    return json({ challenge, requiresCode:true });
   }
   const selected = await loginBusiness(req);
   if (!selected) return json({ error: 'Faça login para continuar' }, 401);
