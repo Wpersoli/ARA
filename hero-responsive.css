@@ -103,3 +103,28 @@
 }
 @media(max-width:360px){.nav-login svg,.site-header .nav-cta span{display:none}.nav-wrap .logo{gap:5px;font-size:22px}.nav-wrap .logo img{width:30px;height:30px}}
 
+
+/* Composição ARA Studio */
+.studio-hero{background:radial-gradient(ellipse at 20% 45%,#07522d,#002819 53%,#041a12 100%);padding:0;overflow:hidden}
+.studio-hero-inner{width:min(1500px,100%);margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:clamp(420px,40vw,620px)}
+.studio-art{height:100%;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.studio-art img{display:block;width:100%;height:100%;max-height:620px;object-fit:contain;mask-image:linear-gradient(to right,#000 88%,transparent 100%)}
+.studio-copy{padding:clamp(24px,4vw,68px) clamp(24px,5vw,80px) clamp(30px,4vw,64px) clamp(12px,2vw,34px);min-width:0}
+.studio-brand{width:clamp(180px,19vw,300px);margin-bottom:16px}
+.studio-brand img{display:block;width:100%;height:auto}
+.studio-copy .hero-eyebrow{font-size:clamp(10px,1vw,15px);margin:0 0 18px}
+.studio-copy h1{font:900 italic clamp(36px,4.3vw,72px)/1.03 Manrope,Arial,sans-serif;letter-spacing:-.065em;color:#f4fff3;margin:0;text-shadow:0 3px 12px #001a0d}
+.studio-copy h1 span{color:#8aff54}
+.studio-copy .hero-description{font-size:clamp(16px,1.5vw,24px);max-width:570px;margin:20px 0 24px}
+.studio-copy .hero-button{font-size:clamp(12px,1vw,16px);min-height:48px}
+@media(max-width:760px){
+ .studio-hero-inner{display:flex;flex-direction:column;min-height:0}
+ .studio-art{width:min(100%,480px);height:auto;aspect-ratio:1.12}
+ .studio-art img{width:100%;height:100%;object-fit:contain;mask-image:none}
+ .studio-copy{width:100%;padding:10px 22px 30px;text-align:center}
+ .studio-brand{width:150px;margin:0 auto 12px}
+ .studio-copy h1{font-size:clamp(32px,8vw,52px)}
+ .studio-copy .hero-description{margin:14px auto 20px}
+ .studio-copy .hero-actions{justify-content:center}
+}
+@media(max-width:420px){.studio-copy .hero-button{width:auto;flex:1;gap:5px;padding:7px 9px;font-size:11px}}
