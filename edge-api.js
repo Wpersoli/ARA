@@ -7,8 +7,8 @@ const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(
 const errorResponse = (error) => { console.error('ARA API:', error.message); return json({ error: 'Falha no servidor' }, 500); };
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const hashPassword = (password, salt) => new Promise((resolve, reject) => scrypt(password, salt, 64, (error, result) => error ? reject(error) : resolve(result.toString('hex'))));
-const publicBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, business: b.business, hours: b.hours, services: b.services, faq: b.faq, greeting: b.greeting, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id });
-const adminBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, business: b.business, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id, metaConfigured: Boolean(b.whatsapp_number && b.meta_phone_number_id && b.meta_access_token && b.meta_app_secret && b.meta_verify_token) });
+const publicBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, requestedPlan: b.requested_plan, business: b.business, hours: b.hours, services: b.services, faq: b.faq, greeting: b.greeting, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id });
+const adminBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, requestedPlan: b.requested_plan, business: b.business, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id, metaConfigured: Boolean(b.whatsapp_number && b.meta_phone_number_id && b.meta_access_token && b.meta_app_secret && b.meta_verify_token) });
 const digits = value => String(value || '').replace(/\D/g, '');
 function linkFor(b, settings) {
   if (b.plan === 'business') return digits(b.whatsapp_number) ? `https://wa.me/${digits(b.whatsapp_number)}` : null;
@@ -195,7 +195,7 @@ async function api(req, path) {
       if (!['pending','lite','business'].includes(input.plan)) return json({ error: 'Plano inválido' }, 400);
       const b = await one('ara_businesses','code',match[1]);
       if (!b) return json({ error: 'Negócio não encontrado' }, 404);
-      const changes = { plan: input.plan };
+      const changes = { plan: input.plan, requested_plan: null };
       for (const [camel,snake] of Object.entries({ whatsappNumber:'whatsapp_number', metaPhoneNumberId:'meta_phone_number_id', metaAccessToken:'meta_access_token', metaAppSecret:'meta_app_secret', metaVerifyToken:'meta_verify_token' })) if (typeof input[camel] === 'string' && input[camel].trim()) changes[snake] = input[camel].trim().slice(0,2000);
       if (input.plan === 'business' && !['whatsapp_number','meta_phone_number_id','meta_access_token','meta_app_secret','meta_verify_token'].every(key => changes[key] || b[key])) return json({ error: 'Informe número, Phone Number ID, token de acesso, App Secret e token de verificação antes de ativar Business' }, 400);
       const { data, error } = await supabase.from('ara_businesses').update(changes).eq('code',b.code).select('*').single();
@@ -214,6 +214,14 @@ async function api(req, path) {
       return json({ publicWhatsAppNumber: data.public_whatsapp_number, metaConfigured: Boolean(data.meta_verify_token && data.meta_app_secret && data.meta_access_token && data.meta_phone_number_id), metaPhoneNumberId: data.meta_phone_number_id });
     }
     return json({ error: 'Não encontrado' }, 404);
+  }
+  if (req.method === 'POST' && path === '/api/plan-request') {
+    const { plan } = await readInput(req);
+    if (!['lite','business'].includes(plan)) return json({ error: 'Plano inválido' }, 400);
+    if (selected.plan === plan) return json({ error: 'Este plano já está ativo' }, 400);
+    const { data, error } = await supabase.from('ara_businesses').update({ requested_plan: plan }).eq('code',selected.code).select('*').single();
+    if (error) throw error;
+    return json(accountResult(data, await settings()));
   }
   if (req.method === 'GET' && path === '/api/me') return json(accountResult(selected, await settings()));
   if (req.method === 'PUT' && path === '/api/me') {

@@ -31,6 +31,28 @@ app.innerHTML = `
   </main>
 </div>`;
 const form = document.querySelector('#configurar');
+document.querySelector('#private').insertAdjacentHTML('afterbegin', `
+  <section class="card customer-plans" id="meu-plano">
+    <div class="eyebrow">ÁREA DO CLIENTE</div>
+    <h2 class="section-title">Seu plano ARA</h2>
+    <p class="muted" id="request-status" role="status">Escolha um plano para solicitar a contratação.</p>
+    <div class="customer-plan-grid">
+      <article><h3>Lite</h3><p>Até 10 respostas por dia pelo número central do ARA.</p><button class="primary" type="button" data-request-plan="lite">Solicitar Lite</button></article>
+      <article><h3>Business</h3><p>Atendimento pelo seu número e conexão Meta, sem limite diário do ARA.</p><button class="primary" type="button" data-request-plan="business">Solicitar Business</button></article>
+    </div>
+    <p class="muted">A solicitação será analisada pelo administrador. Nenhuma cobrança é realizada nesta etapa.</p>
+  </section>`);
+document.querySelector('.nav').insertAdjacentHTML('afterbegin', '<a href="#meu-plano" id="plan-nav" hidden>◇ &nbsp; Meu plano</a>');
+document.querySelector('.customer-plans').addEventListener('click', async event => {
+  const button = event.target.closest('[data-request-plan]');
+  if (!button) return;
+  const status = document.querySelector('#request-status');
+  button.disabled = true;
+  try {
+    showAccount(await api('/api/plan-request', 'POST', { plan: button.dataset.requestPlan }));
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+});
 async function api(url, method = 'GET', data) {
   const response = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
   const result = await response.json();
@@ -39,6 +61,14 @@ async function api(url, method = 'GET', data) {
 }
 function showAccount(result) {
   saved = result.business;
+  document.querySelector('#plan-nav').hidden = false;
+  const planName = value => value === 'lite' ? 'Lite' : 'Business';
+  document.querySelector('#request-status').textContent = saved.requestedPlan
+    ? `Solicitação ${planName(saved.requestedPlan)} aguardando análise do administrador.`
+    : saved.plan === 'pending' ? 'Escolha um plano para solicitar a contratação.' : `Plano ativo: ${planName(saved.plan)}.`;
+  document.querySelectorAll('[data-request-plan]').forEach(button => {
+    button.disabled = button.dataset.requestPlan === saved.plan || button.dataset.requestPlan === saved.requestedPlan;
+  });
   document.querySelector('#demo').hidden = true;
   document.querySelector('#admin-nav').hidden = !result.isAdmin;
   document.querySelector('#admin').hidden = !result.isAdmin;
@@ -58,6 +88,14 @@ async function loadAdmin() {
   try {
     const { businesses } = await api('/api/admin/businesses');
     list.innerHTML = businesses.map(b => `<form class="admin-business" data-code="${escapeHTML(b.code)}"><div><strong>${escapeHTML(b.business)}</strong><span class="muted"> ${escapeHTML(b.email)} · ${escapeHTML(b.code)}</span></div><label class="field">Plano<select name="plan"><option value="pending" ${b.plan === 'pending' ? 'selected' : ''}>Pendente</option><option value="lite" ${b.plan === 'lite' ? 'selected' : ''}>Lite · 10 respostas por dia</option><option value="business" ${b.plan === 'business' ? 'selected' : ''}>Business · número próprio</option></select></label><div class="admin-fields"><label class="field">WhatsApp do cliente, com DDI<input name="whatsappNumber" value="${escapeHTML(b.whatsappNumber)}" placeholder="5511999999999"></label><label class="field">Phone Number ID<input name="metaPhoneNumberId" value="${escapeHTML(b.metaPhoneNumberId)}"></label><label class="field">Token de acesso<input name="metaAccessToken" type="password" autocomplete="off" placeholder="${b.metaConfigured ? 'Salvo; deixe vazio para manter' : 'Informe para Business'}"></label><label class="field">App Secret<input name="metaAppSecret" type="password" autocomplete="off" placeholder="${b.metaConfigured ? 'Salvo; deixe vazio para manter' : 'Informe para Business'}"></label><label class="field">Token de verificação do webhook<input name="metaVerifyToken" type="password" autocomplete="off" placeholder="${b.metaConfigured ? 'Salvo; deixe vazio para manter' : 'Informe para Business'}"></label></div><button class="primary" type="submit">Salvar plano</button><span class="muted" role="status"></span>${b.plan === 'business' ? `<p class="muted">Webhook: <code>/webhook/${escapeHTML(b.code)}</code></p>` : ''}</form>`).join('');
+    list.querySelectorAll('.admin-business').forEach((element, index) => {
+      if (businesses[index].requestedPlan) {
+        const note = document.createElement('p');
+        note.className = 'muted';
+        note.textContent = 'Solicitação de contratação: ' + (businesses[index].requestedPlan === 'lite' ? 'Lite' : 'Business');
+        element.prepend(note);
+      }
+    });
   } catch (error) { list.textContent = error.message; }
 }
 document.querySelector('#refresh-admin').addEventListener('click', loadAdmin);

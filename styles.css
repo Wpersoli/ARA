@@ -16,4 +16,11 @@
 .contact-messages p{margin:10px 0}
 .demo{max-width:700px;margin-top:18px;display:grid;gap:12px}.demo p{margin:0}.demo-prompts{display:flex;flex-wrap:wrap;gap:8px}.demo .answer{margin-top:0}
 .admin-panel{margin-top:16px}.admin-list{display:grid;gap:14px;margin:16px 0}.admin-business{display:grid;gap:12px;border:1px solid #2b493b;border-radius:12px;padding:16px}.admin-business .muted{font-size:13px}.admin-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field select{background:#0b1511;border:1px solid #2b493b;border-radius:9px;padding:11px;color:#fff}.admin-business code{color:#55f681}@media(max-width:700px){.admin-fields{grid-template-columns:1fr}}
+.customer-plans{grid-column:1/-1;display:grid;gap:12px}
+.customer-plans p,.customer-plans h2,.customer-plans h3{margin:0}
+.customer-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.customer-plan-grid article{display:grid;gap:12px;align-content:start;padding:18px;border:1px solid #2b493b;border-radius:14px;background:#102019}
+.customer-plan-grid button{justify-self:start}
+.customer-plan-grid button:disabled{opacity:.55;cursor:default}
+@media(max-width:600px){.customer-plan-grid{grid-template-columns:1fr}}
 
