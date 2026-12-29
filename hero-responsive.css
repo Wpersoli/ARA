@@ -209,3 +209,5 @@
 @media(max-width:760px){
  .studio-art img{object-fit:cover;object-position:center 38%}
 }
+
+@media(min-width:761px){.studio-art img{object-position:right center}}
