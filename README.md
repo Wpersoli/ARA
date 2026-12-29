@@ -26,7 +26,7 @@ Cada negócio também vê sua própria lista de contatos e o histórico das últ
 
 As respostas atuais usam regras e perguntas frequentes cadastradas pelo comerciante. Não há chamadas para API de IA paga. O painel permite testar essas respostas sem custo externo.
 
-O número central de teste é `+55 11 98150-4061`, configurado apenas no `.env` local. Para mensagens reais, ainda é necessário conectá-lo à WhatsApp Business Platform, com `META_VERIFY_TOKEN`, `META_APP_SECRET`, `META_ACCESS_TOKEN` e `META_PHONE_NUMBER_ID`. O webhook é `/webhook` e precisa de URL HTTPS pública. O servidor valida a assinatura da Meta antes de processar eventos.
+O número central de teste fica apenas no `.env` local e na configuração privada do banco hospedado. Para mensagens reais, ainda é necessário conectá-lo à WhatsApp Business Platform, com `META_VERIFY_TOKEN`, `META_APP_SECRET`, `META_ACCESS_TOKEN` e `META_PHONE_NUMBER_ID`. O webhook é `/webhook` e precisa de URL HTTPS pública. O servidor valida a assinatura da Meta antes de processar eventos.
 
 Segundo a [tabela de preços da Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing#free-tier-of-monthly-service-messages), há 1.000 mensagens de serviço gratuitas por mês por número. O limite global Lite de 900 é conservador e só controla os envios feitos **por este servidor**. Se outros sistemas usarem o mesmo número pela API, é preciso considerar esses envios também. O serviço não envia modelos de marketing, utilidade ou autenticação.
 
