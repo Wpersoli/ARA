@@ -32,6 +32,10 @@ app.innerHTML = `
 </div>`;
 const form = document.querySelector('#configurar');
 const authForm = document.querySelector('#auth-form');
+authForm.querySelector('[data-action="login"]').type = 'button';
+authForm.querySelector('[data-action="login"]').onclick = () => window.openAraLogin();
+authForm.querySelector('[data-action="signup"]').type = 'button';
+authForm.querySelector('[data-action="signup"]').onclick = () => { location.href = '/cadastro'; };
 const fiscalFields = document.createElement('fieldset');
 fiscalFields.className = 'fiscal-fields';
 fiscalFields.innerHTML = `<legend>Dados de faturamento</legend>
