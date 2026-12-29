@@ -20,6 +20,12 @@ O plano **Lite** usa o número central configurado em `PUBLIC_WHATSAPP_NUMBER`. 
 
 O plano **Business** usa o número do próprio cliente e sua conexão com a WhatsApp Business Platform. O administrador informa número, Phone Number ID, token de acesso, App Secret e token de verificação; o webhook desse cliente é `/webhook/CÓDIGO`. O ARA não impõe limite diário nesse plano; os limites e preços da Meta continuam aplicáveis. O link do cliente abre seu próprio número sem código. Nenhuma credencial Meta é devolvida nas APIs do comerciante ou na listagem administrativa.
 
+## Publicação
+
+A Vercel executa `node build-static.js` e publica apenas os arquivos da pasta `dist/` (home, painel, estilos, scripts e artes). O arquivo `vercel.json` encaminha `/api/*` e `/webhook*` para a Edge Function `ara-api` da Supabase. A função `edge-api.js` usa o banco Supabase para contas, sessões, planos, contatos e contadores do Lite. As tabelas são criadas por `schema.sql`, `schema-followup.sql` e `schema-admin.sql`, nessa ordem. Os valores reais do número central e do administrador são configurados no banco, fora do GitHub.
+
+Os comandos locais abaixo usam `server.js` e os arquivos em `data/` para desenvolvimento. O site publicado usa a Edge Function e o banco; suas sessões e dados não dependem do computador local.
+
 Cada negócio também vê sua própria lista de contatos e o histórico das últimas 50 mensagens de cada contato. Esses registros ficam em `data/contacts/CÓDIGO.json` e só são criados quando a pessoa inicia uma conversa pelo link do negócio. O mesmo telefone pode aparecer em listas de negócios diferentes sem misturar as conversas. No Lite, o código recebido mais recentemente define qual negócio está ativo para aquele telefone durante a sessão de 24 horas; para trocar de negócio, a pessoa deve enviar o link ou código do outro negócio. No Business, cada cliente usa seu próprio número e webhook.
 
 ## Teste com WhatsApp
@@ -36,5 +42,5 @@ Para verificar o webhook durante o desenvolvimento, `webhook-proxy.js` pode publ
 
 ## Antes de uso comercial
 
-Este é um MVP técnico. Ainda faltam pagamento, verificação de e-mail, recuperação de senha, proteção contra tentativas repetidas de login, sessões e deduplicação persistentes, fila de mensagens, revisão de privacidade e implantação com banco de dados. Não publique o protótipo como serviço comercial neste estado.
+Este é um MVP técnico. Ainda faltam pagamento, verificação de e-mail, recuperação de senha, proteção contra tentativas repetidas de login, fila de mensagens e revisão de privacidade antes da comercialização.
 
