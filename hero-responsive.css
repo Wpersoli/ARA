@@ -198,3 +198,14 @@
  .ticker{height:42px}
 }
 @media(max-width:360px){.studio-copy .hero-button{font-size:9px}.studio-copy{padding-inline:10px}}
+
+/* Enquadramento final sem faixas */
+.studio-art::before{display:none}
+.studio-art img{object-fit:cover;object-position:center 45%;mask-image:none}
+@media(min-width:761px){
+ .studio-copy{padding-inline:clamp(18px,3.1vw,52px)}
+ .studio-copy h1{font-size:clamp(29px,min(3.85vw,7.5vh),64px)}
+}
+@media(max-width:760px){
+ .studio-art img{object-fit:cover;object-position:center 38%}
+}
