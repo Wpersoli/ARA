@@ -89,4 +89,17 @@
   .hero-copy{transform:translateY(-38px)}
   .hero-visual{transform:translateY(-26px)}
 }
+.nav-actions{display:flex;align-items:center;gap:12px;margin-left:auto;flex:none}
+.site-header .nav-login{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border:3px solid #07180f;border-radius:100px;background:linear-gradient(#c1ff69,#85ed32);box-shadow:0 5px 0 #010e08,0 0 0 1px #caff88;color:#102108;font-size:14px;font-weight:900;transition:transform .2s,background .2s}
+.nav-login svg{width:18px;height:18px}
+.site-header .nav-login:hover,.site-header .nav-login:focus-visible{background:#d2ff91;transform:translateY(-2px)}
+@media(max-width:760px){
+  .nav-wrap{gap:10px}
+  .site-header .nav-cta{margin-left:0;padding:7px 10px;font-size:11px}
+  .site-header .nav-login{padding:7px 10px;font-size:11px;gap:4px;border-width:2px}
+  .nav-login svg{width:14px;height:14px}
+  .nav-actions{gap:7px}
+  .menu-toggle{padding:3px}
+}
+@media(max-width:360px){.nav-login svg,.site-header .nav-cta span{display:none}.nav-wrap .logo{gap:5px;font-size:22px}.nav-wrap .logo img{width:30px;height:30px}}
 

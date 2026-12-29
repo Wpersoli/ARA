@@ -31,6 +31,22 @@ app.innerHTML = `
   </main>
 </div>`;
 const form = document.querySelector('#configurar');
+const authForm = document.querySelector('#auth-form');
+const authSwitch = document.createElement('a');
+authSwitch.className = 'muted';
+authForm.append(authSwitch);
+function updateAuthMode() {
+  const login = location.hash === '#login';
+  document.querySelector('#signup-business').hidden = login;
+  authForm.querySelector('[data-action="signup"]').hidden = login;
+  const loginButton = authForm.querySelector('[data-action="login"]');
+  loginButton.className = login ? 'primary' : 'secondary';
+  authSwitch.href = login ? '#cadastro' : '#login';
+  authSwitch.textContent = login ? 'Ainda não tem conta? Criar conta' : 'Já tem conta? Entrar';
+  if (login) document.querySelector('#auth').scrollIntoView();
+}
+window.addEventListener('hashchange', updateAuthMode);
+updateAuthMode();
 document.querySelector('#private').insertAdjacentHTML('afterbegin', `
   <section class="card customer-plans" id="meu-plano">
     <div class="eyebrow">ÁREA DO CLIENTE</div>
