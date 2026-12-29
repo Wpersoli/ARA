@@ -1,0 +1,58 @@
+/* Exibe a arte completa dentro da primeira tela, sem deformar a imagem. */
+.visual-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #071b13;
+}
+
+.visual-hero::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  z-index: -1;
+  background: url("/assets/ara-hero.png") center / cover no-repeat;
+  filter: blur(32px) brightness(.36);
+  pointer-events: none;
+}
+
+.hero-frame {
+  width: min(100%, calc(150vh - 123px), 1536px);
+  width: min(100%, calc(150svh - 123px), 1536px);
+  aspect-ratio: 3 / 2;
+  margin-inline: auto;
+  overflow: hidden;
+  box-shadow: 0 18px 60px #0008;
+}
+
+.hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  margin: 0;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  filter: none;
+}
+
+@media (max-width: 760px) {
+  .hero-frame {
+    width: min(100%, calc(150vh - 102px), 1536px);
+    width: min(100%, calc(150svh - 102px), 1536px);
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-image {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    filter: none;
+  }
+
+  .visual-hero::before {
+    filter: blur(20px) brightness(.28);
+  }
+}
+
