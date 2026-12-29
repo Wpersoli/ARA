@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { fiscalProfile } from './fiscal.js';
 
 const supabase = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
 const API_VERSION = 'v27.0';
@@ -153,6 +154,26 @@ async function webhook(req, path, url) {
   return json({ ok: true });
 }
 async function api(req, path) {
+  if (req.method === 'POST' && path === '/api/google') {
+    if (!await authAllowed(req)) return json({ error: 'Tente novamente mais tarde.' }, 429);
+    const input = await readInput(req);
+    const { data: auth, error: authError } = await supabase.auth.getUser(String(input.accessToken || ''));
+    const user = auth?.user;
+    if (authError || !user?.email || !user.email_confirmed_at || !user.identities?.some(i => i.provider === 'google')) return json({ error: 'Sessão Google inválida.' }, 401);
+    const existing = await one('ara_businesses','google_uid',user.id);
+    if (existing) return json(accountResult(existing,await settings()),200,{ 'set-cookie': await newSession(existing.email) });
+    const email = user.email.toLowerCase();
+    if (await one('ara_businesses','email',email) || email === (await settings()).admin_email) return json({ error: 'E-mail já cadastrado. Entre com sua senha.' },409);
+    const fiscal = fiscalProfile(input);
+    const business = String(input.business || '').trim().slice(0,200);
+    if (!fiscal || !business) return json({ needsProfile: true, email }, 200);
+    const code = randomBytes(4).toString('hex').toUpperCase();
+    const salt = randomBytes(16).toString('hex');
+    const { error } = await supabase.rpc('ara_create_google_business', { p_code: code, p_email: email, p_salt: salt, p_hash: await hashPassword(randomBytes(32).toString('hex'),salt), p_business: business, p_fiscal: fiscal, p_uid: user.id });
+    if (error?.code === '23505') return json({ error: 'E-mail ou documento já cadastrado.' },409);
+    if (error) throw error;
+    return json(accountResult(await one('ara_businesses','code',code),await settings()),201,{ 'set-cookie': await newSession(email) });
+  }
   if (req.method === 'POST' && ['/api/login','/api/signup'].includes(path) && !await authAllowed(req)) {
     return json({ error: 'Muitas tentativas. Tente novamente em 15 minutos.' }, 429, { 'retry-after': '900' });
   }
@@ -162,6 +183,8 @@ async function api(req, path) {
   }
   if (req.method === 'POST' && path === '/api/signup') {
     const input = await readInput(req);
+    const fiscal = fiscalProfile(input);
+    if (!fiscal) return json({ error: 'Informe CPF ou CNPJ válido e endereço de faturamento completo.' }, 400);
     const email = String(input.email || '').trim().toLowerCase();
     const password = String(input.password || '');
     const business = String(input.business || '').trim().slice(0,5000);
@@ -171,8 +194,10 @@ async function api(req, path) {
     let code;
     do { code = randomBytes(4).toString('hex').toUpperCase(); } while (await one('ara_businesses','code',code));
     const salt = randomBytes(16).toString('hex');
-    const { data, error } = await supabase.from('ara_businesses').insert({ code, email, salt, password_hash: await hashPassword(password,salt), business }).select('*').single();
+    const { error } = await supabase.rpc('ara_create_business', { p_code: code, p_email: email, p_salt: salt, p_hash: await hashPassword(password,salt), p_business: business, p_fiscal: fiscal });
+    if (error?.code === '23505') return json({ error: 'E-mail ou documento já cadastrado.' }, 409);
     if (error) throw error;
+    const data = await one('ara_businesses','code',code);
     return json(accountResult(data, await settings()), 201, { 'set-cookie': await newSession(email) });
   }
   if (req.method === 'POST' && path === '/api/login') {
@@ -186,6 +211,19 @@ async function api(req, path) {
   }
   const selected = await loginBusiness(req);
   if (!selected) return json({ error: 'Faça login para continuar' }, 401);
+  if (req.method === 'GET' && path === '/api/fiscal') {
+    const { data, error } = await supabase.from('ara_fiscal_profiles').select('legal_name,postal_code,street,address_number,district,city,state').eq('business_code',selected.code).maybeSingle();
+    if (error) throw error;
+    return json({ complete: Boolean(data) });
+  }
+  if (req.method === 'POST' && path === '/api/fiscal') {
+    const fiscal = fiscalProfile(await readInput(req));
+    if (!fiscal) return json({ error: 'Dados fiscais inválidos.' },400);
+    const { error } = await supabase.from('ara_fiscal_profiles').insert({ business_code: selected.code, document: fiscal.document, legal_name: fiscal.legalName, postal_code: fiscal.postalCode, street: fiscal.street, address_number: fiscal.number, district: fiscal.district, city: fiscal.city, state: fiscal.state });
+    if (error?.code === '23505') return json({ error: 'Documento ou cadastro fiscal já registrado.' },409);
+    if (error) throw error;
+    return json({ complete: true });
+  }
   if (req.method === 'POST' && path === '/api/logout') {
     const token = sessionToken(req);
     if (token) await supabase.from('ara_sessions').delete().eq('token_hash', sha(token));

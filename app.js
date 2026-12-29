@@ -32,11 +32,54 @@ app.innerHTML = `
 </div>`;
 const form = document.querySelector('#configurar');
 const authForm = document.querySelector('#auth-form');
+const fiscalFields = document.createElement('fieldset');
+fiscalFields.className = 'fiscal-fields';
+fiscalFields.innerHTML = `<legend>Dados de faturamento</legend>
+  <label class="field">CPF ou CNPJ<input name="document" required maxlength="18" placeholder="CPF ou CNPJ"></label>
+  <label class="field">Nome completo ou razão social<input name="legalName" required maxlength="200"></label>
+  <label class="field">CEP<input name="postalCode" required inputmode="numeric" maxlength="9" autocomplete="postal-code"></label>
+  <label class="field">Logradouro<input name="street" required autocomplete="address-line1"></label>
+  <label class="field">Número<input name="number" required></label>
+  <label class="field">Bairro<input name="district" required></label>
+  <label class="field">Cidade<input name="city" required autocomplete="address-level2"></label>
+  <label class="field">UF<input name="state" required maxlength="2" autocomplete="address-level1"></label>`;
+authForm.querySelector('.actions').before(fiscalFields);
+const fiscalUpdate = document.createElement('form');
+fiscalUpdate.className = 'card settings';
+fiscalUpdate.hidden = true;
+fiscalUpdate.innerHTML = '<h2 class="section-title">Complete seu cadastro de faturamento</h2><p class="muted">Informe os dados fiscais para continuar.</p>';
+fiscalUpdate.append(fiscalFields.cloneNode(true));
+fiscalUpdate.insertAdjacentHTML('beforeend','<button class="primary" type="submit">Salvar dados fiscais</button><span role="status"></span>');
+document.querySelector('#private').before(fiscalUpdate);
+fiscalUpdate.addEventListener('submit', async event => {
+  event.preventDefault();
+  const status = fiscalUpdate.querySelector('[role="status"]');
+  try {
+    await api('/api/fiscal','POST',Object.fromEntries(new FormData(fiscalUpdate)));
+    fiscalUpdate.hidden = true;
+    document.querySelector('#private').hidden = false;
+  } catch (error) { status.textContent = error.message; }
+});
+const googleButton = document.createElement('a');
+googleButton.className = 'secondary google-login';
+googleButton.textContent = 'Continuar com Google';
+googleButton.href = 'https://cdmkzqvryqjqgwjcdnht.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/painel');
+authForm.before(googleButton);
+let googleToken = '';
+const oauth = new URLSearchParams(location.hash.slice(1));
+if (oauth.has('access_token')) {
+  googleToken = oauth.get('access_token');
+  history.replaceState(null, '', '/painel#cadastro');
+}
 const authSwitch = document.createElement('a');
 authSwitch.className = 'muted';
 authForm.append(authSwitch);
 function updateAuthMode() {
   const login = location.hash === '#login';
+  fiscalFields.hidden = login;
+  fiscalFields.disabled = login;
+  authForm.elements.password.required = !googleToken;
+  authForm.elements.password.closest('label').hidden = Boolean(googleToken);
   document.querySelector('#signup-business').hidden = login;
   const signupButton = authForm.querySelector('[data-action="signup"]');
   signupButton.hidden = login;
@@ -99,6 +142,13 @@ function showAccount(result) {
   document.querySelector('#share-link').textContent = result.link || 'O link ficará disponível após a ativação.';
   document.querySelector('#auth').hidden = true;
   document.querySelector('#private').hidden = false;
+  if (!result.isAdmin) {
+    api('/api/fiscal').then(({ complete }) => {
+      fiscalUpdate.hidden = complete;
+      document.querySelector('#private').hidden = !complete;
+      if (!complete) fiscalUpdate.scrollIntoView();
+    }).catch(error => { document.querySelector('#notice').textContent = error.message; });
+  }
   void loadContacts();
 }
 async function loadAdmin() {
@@ -165,11 +215,22 @@ async function loadContacts() {
 document.querySelector('#refresh-contacts').addEventListener('click', loadContacts);
 document.querySelector('#auth-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const action = event.submitter?.dataset.action || 'signup';
+  const action = googleToken ? 'google' : event.submitter?.dataset.action || 'signup';
   const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+  if (googleToken) data.accessToken = googleToken;
   const status = document.querySelector('#auth-status');
   status.textContent = 'Aguarde...';
-  try { showAccount(await api(`/api/${action}`, 'POST', data)); status.textContent = ''; }
+  try {
+    const result = await api(`/api/${action}`, 'POST', data);
+    if (result.needsProfile) {
+      authForm.elements.email.value = result.email;
+      authForm.elements.email.readOnly = true;
+      status.textContent = 'Complete os dados do negócio e de faturamento.';
+      return;
+    }
+    googleToken = '';
+    showAccount(result); status.textContent = '';
+  }
   catch (error) { status.textContent = error.message; }
 });
 form.addEventListener('submit', async event => {
@@ -188,4 +249,13 @@ document.querySelector('#try').addEventListener('click', async () => {
 });
 document.querySelector('#logout').addEventListener('click', async () => { await api('/api/logout', 'POST'); location.reload(); });
 api('/api/me').then(showAccount).catch(() => {});
+if (googleToken) {
+  api('/api/google', 'POST', { accessToken: googleToken }).then(result => {
+    if (result.needsProfile) {
+      authForm.elements.email.value = result.email;
+      authForm.elements.email.readOnly = true;
+      document.querySelector('#auth-status').textContent = 'Complete os dados do negócio e de faturamento.';
+    } else { googleToken = ''; showAccount(result); }
+  }).catch(error => { googleToken = ''; updateAuthMode(); document.querySelector('#auth-status').textContent = error.message; });
+}
 

@@ -23,4 +23,8 @@
 .customer-plan-grid button{justify-self:start}
 .customer-plan-grid button:disabled{opacity:.55;cursor:default}
 @media(max-width:600px){.customer-plan-grid{grid-template-columns:1fr}}
+.fiscal-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:1px solid #2b493b;border-radius:12px;padding:14px}
+.fiscal-fields legend{color:#a9d9b7;font-weight:700}
+.google-login{display:inline-block;margin-bottom:16px;text-decoration:none}
+@media(max-width:600px){.fiscal-fields{grid-template-columns:1fr}}
 
