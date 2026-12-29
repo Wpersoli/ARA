@@ -17,6 +17,7 @@ registration.onsubmit = async event => {
   if (data.email.trim().toLowerCase() !== data.repeatEmail.trim().toLowerCase() || data.password !== data.repeatPassword) {
     status.textContent = 'Os e-mails e as senhas precisam coincidir.'; return;
   }
+  data.phone = '+' + document.querySelector('#country-code').value + data.phone.replace(/\D/g,'');
   data.business = data.legalName;
   status.textContent = 'Validando dados e enviando código...';
   const button = registration.querySelector('button[type=submit]'); button.disabled = true;

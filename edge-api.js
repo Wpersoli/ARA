@@ -9,7 +9,7 @@ const errorResponse = (error) => { console.error('ARA API:', error.message); ret
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const hashPassword = (password, salt) => new Promise((resolve, reject) => scrypt(password, salt, 64, (error, result) => error ? reject(error) : resolve(result.toString('hex'))));
 const publicBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, requestedPlan: b.requested_plan, business: b.business, hours: b.hours, services: b.services, faq: b.faq, greeting: b.greeting, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id });
-const adminBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, requestedPlan: b.requested_plan, business: b.business, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id, metaConfigured: Boolean(b.whatsapp_number && b.meta_phone_number_id && b.meta_access_token && b.meta_app_secret && b.meta_verify_token) });
+const adminBusiness = b => ({ hours:b.hours, services:b.services, faq:b.faq, greeting:b.greeting, code: b.code, email: b.email, plan: b.plan, requestedPlan: b.requested_plan, business: b.business, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id, metaConfigured: Boolean(b.whatsapp_number && b.meta_phone_number_id && b.meta_access_token && b.meta_app_secret && b.meta_verify_token) });
 const digits = value => String(value || '').replace(/\D/g, '');
 function linkFor(b, settings) {
   if (b.plan === 'business') return digits(b.whatsapp_number) ? `https://wa.me/${digits(b.whatsapp_number)}` : null;
@@ -278,6 +278,7 @@ async function api(req, path) {
       await supabase.from('ara_sessions').delete().eq('email',selected.email);
       return json({ok:true},200,{'set-cookie':await newSession(selected.email)});
     }
+    if (selected.email === (await settings()).admin_email) return json({error:'O e-mail administrativo é reservado.'},403);
     const email = String(p.email || '').trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email) || await one('ara_businesses','email',email) || email === (await settings()).admin_email) return json({error:'E-mail inválido ou já cadastrado.'},400);
     const key = Deno.env.get('BREVO_API_KEY'), sender = Deno.env.get('BREVO_SENDER_EMAIL');
@@ -330,11 +331,29 @@ async function api(req, path) {
       const b = await one('ara_businesses','code',match[1]);
       if (!b) return json({ error: 'Negócio não encontrado' }, 404);
       const changes = { plan: input.plan, requested_plan: null };
+      for (const key of ['business','hours','services','faq','greeting']) if(typeof input[key]==='string') changes[key]=input[key].slice(0,5000);
       for (const [camel,snake] of Object.entries({ whatsappNumber:'whatsapp_number', metaPhoneNumberId:'meta_phone_number_id', metaAccessToken:'meta_access_token', metaAppSecret:'meta_app_secret', metaVerifyToken:'meta_verify_token' })) if (typeof input[camel] === 'string' && input[camel].trim()) changes[snake] = input[camel].trim().slice(0,2000);
       if (input.plan === 'business' && !['whatsapp_number','meta_phone_number_id','meta_access_token','meta_app_secret','meta_verify_token'].every(key => changes[key] || b[key])) return json({ error: 'Informe número, Phone Number ID, token de acesso, App Secret e token de verificação antes de ativar Business' }, 400);
       const { data, error } = await supabase.from('ara_businesses').update(changes).eq('code',b.code).select('*').single();
       if (error) throw error;
       return json({ business: adminBusiness(data) });
+    }
+    if (req.method === 'PUT' && /^\/api\/admin\/accounts\/[A-F0-9]{8}$/.test(path)) {
+      const code = path.split('/').pop(), input = await readInput(req);
+      const b = await one('ara_businesses','code',code);
+      if (!b) return json({error:'Conta não encontrada.'},404);
+      const changes = {};
+      for (const key of ['business','hours','services','faq','greeting']) if (typeof input[key] === 'string') changes[key]=input[key].slice(0,5000);
+      if ('business' in changes && !changes.business.trim()) return json({error:'Nome obrigatório.'},400);
+      const {error} = await supabase.from('ara_businesses').update(changes).eq('code',code);
+      if (error) throw error;
+      const profile = {};
+      for (const [key,column] of Object.entries({displayName:'display_name',phone:'phone',address:'address'})) if(typeof input[key]==='string') profile[column]=input[key].slice(0,500);
+      if (Object.keys(profile).length) {
+        const {error:e}=await supabase.from('ara_user_profiles').upsert({business_code:code,...profile});
+        if(e) throw e;
+      }
+      return json({ok:true});
     }
     if (req.method === 'GET' && path === '/api/admin/platform') {
       const p = await settings();
