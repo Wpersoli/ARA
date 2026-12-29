@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node build-static.js",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/painel", "destination": "/painel.html" },
+    { "source": "/api/:path*", "destination": "https://cdmkzqvryqjqgwjcdnht.supabase.co/functions/v1/ara-api/api/:path*" },
+    { "source": "/webhook", "destination": "https://cdmkzqvryqjqgwjcdnht.supabase.co/functions/v1/ara-api/webhook" },
+    { "source": "/webhook/:code", "destination": "https://cdmkzqvryqjqgwjcdnht.supabase.co/functions/v1/ara-api/webhook/:code" }
+  ]
+}
+

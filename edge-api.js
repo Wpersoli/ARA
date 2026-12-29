@@ -1,0 +1,247 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+
+const supabase = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
+const API_VERSION = 'v27.0';
+const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+const errorResponse = (error) => { console.error('ARA API:', error.message); return json({ error: 'Falha no servidor' }, 500); };
+const sha = (value) => createHash('sha256').update(value).digest('hex');
+const hashPassword = (password, salt) => new Promise((resolve, reject) => scrypt(password, salt, 64, (error, result) => error ? reject(error) : resolve(result.toString('hex'))));
+const publicBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, business: b.business, hours: b.hours, services: b.services, faq: b.faq, greeting: b.greeting, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id });
+const adminBusiness = b => ({ code: b.code, email: b.email, plan: b.plan, business: b.business, whatsappNumber: b.whatsapp_number, metaPhoneNumberId: b.meta_phone_number_id, metaConfigured: Boolean(b.whatsapp_number && b.meta_phone_number_id && b.meta_access_token && b.meta_app_secret && b.meta_verify_token) });
+const digits = value => String(value || '').replace(/\D/g, '');
+function linkFor(b, settings) {
+  if (b.plan === 'business') return digits(b.whatsapp_number) ? `https://wa.me/${digits(b.whatsapp_number)}` : null;
+  if (b.plan === 'lite') return digits(settings.public_whatsapp_number) ? `https://wa.me/${digits(settings.public_whatsapp_number)}?text=${encodeURIComponent('INICIAR ' + b.code)}` : null;
+  return null;
+}
+const accountResult = (b, settings) => ({ business: publicBusiness(b), link: linkFor(b, settings), isAdmin: b.email === settings.admin_email, channelReady: b.plan === 'business' ? Boolean(b.whatsapp_number && b.meta_phone_number_id && b.meta_access_token && b.meta_app_secret && b.meta_verify_token) : b.plan === 'lite' ? Boolean(settings.meta_verify_token && settings.meta_app_secret && settings.meta_access_token && settings.meta_phone_number_id) : false });
+async function one(table, column, value) {
+  const { data, error } = await supabase.from(table).select('*').eq(column, value).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+async function settings() { return await one('ara_settings', 'id', 1); }
+async function readInput(req) {
+  const text = await req.text();
+  if (text.length > 65536) throw new Error('Corpo excede 64 KB');
+  return JSON.parse(text || '{}');
+}
+function sessionToken(req) { return /(?:^|;\s*)session=([^;]+)/.exec(req.headers.get('cookie') || '')?.[1] || null; }
+async function loginBusiness(req) {
+  const token = sessionToken(req);
+  if (!token) return null;
+  const { data, error } = await supabase.from('ara_sessions').select('email,expires_at').eq('token_hash', sha(token)).gt('expires_at', new Date().toISOString()).maybeSingle();
+  if (error) throw error;
+  return data ? await one('ara_businesses', 'email', data.email) : null;
+}
+async function newSession(email) {
+  const token = randomBytes(32).toString('hex');
+  const expires_at = new Date(Date.now() + 86400000).toISOString();
+  const { error } = await supabase.from('ara_sessions').insert({ token_hash: sha(token), email, expires_at });
+  if (error) throw error;
+  return `session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400`;
+}
+function normalized(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function faqPairs(value) {
+  const lines = String(value || '').split(/\r?\n/);
+  if (!lines.some(line => /^\s*Cliente pergunta:/i.test(line))) return lines.map(line => { const end = line.indexOf('?'); return end < 0 ? null : { question: line.slice(0, end + 1).trim(), answer: line.slice(end + 1).trim() }; }).filter(pair => pair?.question && pair.answer);
+  const pairs = []; let question = ''; let answer = []; let reading = false;
+  const finish = () => { const text = answer.join('\n').trim(); if (question && text) pairs.push({ question, answer: text }); answer = []; reading = false; };
+  for (const line of lines) {
+    const q = /^\s*Cliente pergunta:\s*(.+)$/i.exec(line);
+    if (q) { finish(); question = q[1].trim().replace(/^["“]|["”]$/g, ''); continue; }
+    const a = /^\s*Resposta:\s*(.*)$/i.exec(line);
+    if (a && question) { reading = true; answer.push(a[1]); continue; }
+    if (/^\s*\d+\.\s+\S/.test(line)) { finish(); question = ''; continue; }
+    if (reading) answer.push(line);
+  }
+  finish(); return pairs;
+}
+function generateReply(question, config) {
+  const q = normalized(question);
+  const words = q.split(/\W+/).filter(word => word.length > 3 && !['qual','quanto','quais','voces','fazer','fazem','custa','preco','valor'].includes(word));
+  const match = faqPairs(config.faq).map(pair => ({ answer: pair.answer, score: words.filter(word => normalized(pair.question).includes(word)).length })).sort((a,b) => b.score - a.score)[0];
+  if (match?.score > 0 && match.answer) return match.answer.slice(0,1000);
+  if (/horario|abre|fecha|funciona/.test(q)) return config.hours ? `${config.business} atende: ${config.hours}.` : 'Ainda não tenho o horário informado.';
+  if (/servico|preco|valor|custa|oferece/.test(q)) return config.services ? `Informações sobre nossos serviços: ${config.services}`.slice(0,1000) : 'Ainda não tenho detalhes dos serviços.';
+  return 'Ainda não tenho essa informação. Fale diretamente com o estabelecimento para confirmar.';
+}
+const demoBusiness = { business: 'Café Exemplo', hours: 'segunda a sábado, das 9h às 18h', services: 'Café coado: R$ 8. Cappuccino: R$ 14.', faq: 'Aceitam cartão? Sim, aceitamos cartão e Pix.\nFazem entrega? Ainda não fazemos entregas.' };
+async function record(code, phone, direction, text) {
+  const { error } = await supabase.rpc('ara_record_message', { p_code: code, p_phone: phone, p_direction: direction, p_text: text });
+  if (error) throw error;
+}
+async function send(to, text, b, platform) {
+  const token = b.plan === 'business' ? b.meta_access_token : platform.meta_access_token;
+  const phoneId = b.plan === 'business' ? b.meta_phone_number_id : platform.meta_phone_number_id;
+  if (!token || !phoneId) return false;
+  if (b.plan === 'lite') {
+    const { data, error } = await supabase.rpc('ara_reserve_lite_send', { p_code: b.code });
+    if (error) throw error;
+    if (!data) return false;
+  }
+  const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${phoneId}/messages`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text } }) });
+  if (!response.ok) throw new Error(`Meta respondeu ${response.status}: ${(await response.text()).slice(0,200)}`);
+  return true;
+}
+function validSignature(raw, signature, secret) {
+  if (!secret || !signature?.startsWith('sha256=')) return false;
+  const expected = createHmac('sha256', secret).update(raw).digest();
+  const received = Buffer.from(signature.slice(7), 'hex');
+  return expected.length === received.length && timingSafeEqual(expected, received);
+}
+async function webhook(req, path, url) {
+  const code = /^\/webhook\/([A-F0-9]{8})$/.exec(path)?.[1] || null;
+  const platform = await settings();
+  const own = code ? await one('ara_businesses', 'code', code) : null;
+  if (code && own?.plan !== 'business') return json({ error: 'Não encontrado' }, 404);
+  const secret = code ? own.meta_app_secret : platform.meta_app_secret;
+  const verify = code ? own.meta_verify_token : platform.meta_verify_token;
+  if (req.method === 'GET') {
+    const ok = url.searchParams.get('hub.mode') === 'subscribe' && verify && url.searchParams.get('hub.verify_token') === verify;
+    return new Response(ok ? url.searchParams.get('hub.challenge') || '' : 'Forbidden', { status: ok ? 200 : 403, headers: { 'content-type': 'text/plain' } });
+  }
+  if (req.method !== 'POST') return json({ error: 'Método inválido' }, 405);
+  const raw = await req.text();
+  if (raw.length > 65536) return json({ error: 'Corpo excede 64 KB' }, 413);
+  if (!validSignature(raw, req.headers.get('x-hub-signature-256'), secret)) return json({ error: 'Assinatura inválida' }, 403);
+  const payload = JSON.parse(raw);
+  for (const entry of payload.entry || []) for (const change of entry.changes || []) {
+    const value = change.value || {};
+    if (String(value.metadata?.phone_number_id) !== String(code ? own.meta_phone_number_id : platform.meta_phone_number_id)) continue;
+    for (const message of value.messages || []) {
+      if (message.type !== 'text' || !message.text?.body || !message.from || !message.id) continue;
+      const { data: inserted, error: seenError } = await supabase.from('ara_seen_messages').insert({ message_id: message.id }).select('message_id');
+      if (seenError?.code === '23505') continue;
+      if (seenError) throw seenError;
+      if (!inserted?.length) continue;
+      const text = message.text.body.trim();
+      if (own) {
+        await record(own.code, message.from, 'cliente', text);
+        const reply = /^(oi|ola|olá|bom dia|boa tarde|boa noite)[!. ]*$/i.test(text) ? (own.greeting || `Olá! Você está falando com ${own.business}. Como posso ajudar?`) : generateReply(text.slice(0,2000), own);
+        if (await send(message.from, reply, own, platform)) await record(own.code, message.from, 'ara', reply);
+        continue;
+      }
+      const startCode = /^(?:INICIAR\s+)?([A-F0-9]{8})$/i.exec(text)?.[1]?.toUpperCase();
+      if (startCode) {
+        const selected = await one('ara_businesses','code',startCode);
+        if (selected?.plan !== 'lite') continue;
+        const { error } = await supabase.from('ara_chat_sessions').upsert({ phone: message.from, code: startCode, last_at: new Date().toISOString() });
+        if (error) throw error;
+        await record(startCode, message.from, 'cliente', text);
+        const greeting = selected.greeting || `Olá! Você está falando com ${selected.business}. Como posso ajudar?`;
+        if (await send(message.from, greeting, selected, platform)) await record(startCode, message.from, 'ara', greeting);
+        continue;
+      }
+      const active = await one('ara_chat_sessions','phone',message.from);
+      if (!active || Date.now() - new Date(active.last_at).getTime() >= 86400000) continue;
+      const selected = await one('ara_businesses','code',active.code);
+      if (selected?.plan !== 'lite') continue;
+      await supabase.from('ara_chat_sessions').update({ last_at: new Date().toISOString() }).eq('phone', message.from);
+      await record(selected.code, message.from, 'cliente', text);
+      const reply = generateReply(text.slice(0,2000), selected);
+      if (await send(message.from, reply, selected, platform)) await record(selected.code, message.from, 'ara', reply);
+    }
+  }
+  return json({ ok: true });
+}
+async function api(req, path) {
+  if (req.method === 'POST' && path === '/api/demo') {
+    const question = String((await readInput(req)).question || '').trim().slice(0,2000);
+    return question ? json({ reply: generateReply(question, demoBusiness) }) : json({ error: 'Digite uma pergunta' }, 400);
+  }
+  if (req.method === 'POST' && path === '/api/signup') {
+    const input = await readInput(req);
+    const email = String(input.email || '').trim().toLowerCase();
+    const password = String(input.password || '');
+    const business = String(input.business || '').trim().slice(0,5000);
+    if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 10 || !business) return json({ error: 'Informe e-mail válido, senha de 10 caracteres e nome do negócio' }, 400);
+    if (email === (await settings()).admin_email) return json({ error: 'Conta administrativa reservada' }, 403);
+    if (await one('ara_businesses','email',email)) return json({ error: 'Este e-mail já está cadastrado' }, 409);
+    let code;
+    do { code = randomBytes(4).toString('hex').toUpperCase(); } while (await one('ara_businesses','code',code));
+    const salt = randomBytes(16).toString('hex');
+    const { data, error } = await supabase.from('ara_businesses').insert({ code, email, salt, password_hash: await hashPassword(password,salt), business }).select('*').single();
+    if (error) throw error;
+    return json(accountResult(data, await settings()), 201, { 'set-cookie': await newSession(email) });
+  }
+  if (req.method === 'POST' && path === '/api/login') {
+    const input = await readInput(req);
+    const email = String(input.email || '').trim().toLowerCase();
+    const selected = await one('ara_businesses','email',email);
+    const password = String(input.password || '');
+    const given = selected ? await hashPassword(password, selected.salt) : '';
+    if (!selected || !timingSafeEqual(Buffer.from(given,'hex'),Buffer.from(selected.password_hash,'hex'))) return json({ error: 'Credenciais inválidas' }, 401);
+    return json(accountResult(selected, await settings()), 200, { 'set-cookie': await newSession(email) });
+  }
+  const selected = await loginBusiness(req);
+  if (!selected) return json({ error: 'Faça login para continuar' }, 401);
+  if (req.method === 'POST' && path === '/api/logout') {
+    const token = sessionToken(req);
+    if (token) await supabase.from('ara_sessions').delete().eq('token_hash', sha(token));
+    return json({ ok: true }, 200, { 'set-cookie': 'session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0' });
+  }
+  if (path.startsWith('/api/admin/')) {
+    if (selected.email !== (await settings()).admin_email) return json({ error: 'Acesso restrito ao administrador' }, 403);
+    if (req.method === 'GET' && path === '/api/admin/businesses') {
+      const { data, error } = await supabase.from('ara_businesses').select('*').order('created_at');
+      if (error) throw error;
+      return json({ businesses: data.map(adminBusiness) });
+    }
+    const match = /^\/api\/admin\/businesses\/([A-F0-9]{8})$/.exec(path);
+    if (req.method === 'PUT' && match) {
+      const input = await readInput(req);
+      if (!['pending','lite','business'].includes(input.plan)) return json({ error: 'Plano inválido' }, 400);
+      const b = await one('ara_businesses','code',match[1]);
+      if (!b) return json({ error: 'Negócio não encontrado' }, 404);
+      const changes = { plan: input.plan };
+      for (const [camel,snake] of Object.entries({ whatsappNumber:'whatsapp_number', metaPhoneNumberId:'meta_phone_number_id', metaAccessToken:'meta_access_token', metaAppSecret:'meta_app_secret', metaVerifyToken:'meta_verify_token' })) if (typeof input[camel] === 'string' && input[camel].trim()) changes[snake] = input[camel].trim().slice(0,2000);
+      if (input.plan === 'business' && !['whatsapp_number','meta_phone_number_id','meta_access_token','meta_app_secret','meta_verify_token'].every(key => changes[key] || b[key])) return json({ error: 'Informe número, Phone Number ID, token de acesso, App Secret e token de verificação antes de ativar Business' }, 400);
+      const { data, error } = await supabase.from('ara_businesses').update(changes).eq('code',b.code).select('*').single();
+      if (error) throw error;
+      return json({ business: adminBusiness(data) });
+    }
+    if (req.method === 'GET' && path === '/api/admin/platform') {
+      const p = await settings();
+      return json({ publicWhatsAppNumber: p.public_whatsapp_number, metaConfigured: Boolean(p.meta_verify_token && p.meta_app_secret && p.meta_access_token && p.meta_phone_number_id), metaPhoneNumberId: p.meta_phone_number_id });
+    }
+    if (req.method === 'PUT' && path === '/api/admin/platform') {
+      const input = await readInput(req); const changes = {};
+      for (const [camel,snake] of Object.entries({ publicWhatsAppNumber:'public_whatsapp_number', metaPhoneNumberId:'meta_phone_number_id', metaAccessToken:'meta_access_token', metaAppSecret:'meta_app_secret', metaVerifyToken:'meta_verify_token' })) if (typeof input[camel] === 'string' && input[camel].trim()) changes[snake] = input[camel].trim().slice(0,2000);
+      const { data, error } = await supabase.from('ara_settings').update(changes).eq('id',1).select('*').single();
+      if (error) throw error;
+      return json({ publicWhatsAppNumber: data.public_whatsapp_number, metaConfigured: Boolean(data.meta_verify_token && data.meta_app_secret && data.meta_access_token && data.meta_phone_number_id), metaPhoneNumberId: data.meta_phone_number_id });
+    }
+    return json({ error: 'Não encontrado' }, 404);
+  }
+  if (req.method === 'GET' && path === '/api/me') return json(accountResult(selected, await settings()));
+  if (req.method === 'PUT' && path === '/api/me') {
+    const input = await readInput(req); const changes = {};
+    for (const key of ['business','hours','services','faq','greeting']) changes[key] = String(input[key] || '').slice(0,5000);
+    if (!changes.business.trim()) return json({ error: 'Informe o nome do negócio' }, 400);
+    const { data, error } = await supabase.from('ara_businesses').update(changes).eq('code',selected.code).select('*').single();
+    if (error) throw error;
+    return json(accountResult(data, await settings()));
+  }
+  if (req.method === 'GET' && path === '/api/contacts') {
+    const { data, error } = await supabase.from('ara_contacts').select('phone,started_at,last_seen,messages').eq('code',selected.code).order('last_seen',{ ascending:false });
+    if (error) throw error;
+    return json({ contacts: data.map(c => ({ phone:c.phone, startedAt:c.started_at, lastSeen:c.last_seen, messages:c.messages })) });
+  }
+  if (req.method === 'POST' && path === '/api/preview') {
+    const question = String((await readInput(req)).question || '').slice(0,2000);
+    return json({ reply: generateReply(question, selected) });
+  }
+  return json({ error: 'Não encontrado' }, 404);
+}
+Deno.serve(async req => {
+  try {
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/^.*?\/ara-api(?=\/|$)/,'') || '/';
+    if (/^\/webhook(?:\/[A-F0-9]{8})?$/.test(path)) return await webhook(req,path,url);
+    if (path.startsWith('/api/')) return await api(req,path);
+    return json({ error: 'Não encontrado' }, 404);
+  } catch (error) { return errorResponse(error); }
+});
+

@@ -1,0 +1,13 @@
+{
+  "name": "ara-atendimento",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node build-static.js",
+    "test": "node --test smoke.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
+
