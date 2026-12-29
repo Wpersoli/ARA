@@ -85,3 +85,8 @@
 @media(max-width:760px){.ticker-group{min-width:max-content;gap:24px;padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.ticker{mask-image:none}}
 
+@media(min-width:761px){
+  .hero-copy{transform:translateY(-38px)}
+  .hero-visual{transform:translateY(-26px)}
+}
+
