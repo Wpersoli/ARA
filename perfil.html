@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Área do usuário | ARA</title>
+<link rel="icon" href="/brand-icon.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/auth-modal.css"></head>
+<body><main class="registration"><header><a href="/">← ARA</a><a href="/painel">Painel do negócio →</a></header>
+<div class="eyebrow">ARA · CONTA PESSOAL</div><h1>Área do usuário</h1><p class="muted" id="profile-email"></p>
+<form id="profile-form" class="settings card"><h2>Dados pessoais</h2>
+<img id="avatar-preview" alt="Foto de perfil" hidden width="96" height="96">
+<label class="field">Foto de perfil<input id="avatar-file" type="file" accept="image/png,image/jpeg"></label>
+<label class="field">Nome de usuário<input name="displayName" required maxlength="200"></label>
+<label class="field">Telefone / WhatsApp<input name="phone" type="tel"></label>
+<label class="field">Endereço<input name="address" autocomplete="street-address"></label>
+<button class="primary">Salvar perfil</button><p role="status"></p></form>
+<form id="password-form" class="settings card"><h2>Alterar senha</h2>
+<label class="field">Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+<label class="field">Nova senha<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+<label class="field">Repetir nova senha<input name="repeatPassword" type="password" minlength="10" required></label>
+<label class="show-password"><input type="checkbox" data-show> Mostrar senha</label><button class="primary">Alterar senha</button><p role="status"></p></form>
+<form id="email-form" class="settings card"><h2>Alterar e-mail</h2>
+<label class="field">Novo e-mail<input name="email" type="email" required></label>
+<label class="field">Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+<label class="show-password"><input type="checkbox" data-show> Mostrar senha</label><button class="primary">Enviar código</button><p role="status"></p></form>
+<form id="email-code" class="settings card" hidden><label class="field">Código enviado ao novo e-mail<input name="code" pattern="[0-9]{6}" inputmode="numeric" required maxlength="6"></label><button class="primary">Confirmar e-mail</button><p role="status"></p></form>
+<p id="profile-error" role="status"></p></main><script src="/perfil.js"></script></body></html>
+

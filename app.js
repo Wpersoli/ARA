@@ -31,6 +31,7 @@ app.innerHTML = `
   </main>
 </div>`;
 const form = document.querySelector('#configurar');
+document.querySelector('.nav').insertAdjacentHTML('afterbegin','<a href="/perfil">◉ &nbsp; Minha conta</a>');
 const authForm = document.querySelector('#auth-form');
 authForm.querySelector('[data-action="login"]').type = 'button';
 authForm.querySelector('[data-action="login"]').onclick = () => window.openAraLogin();

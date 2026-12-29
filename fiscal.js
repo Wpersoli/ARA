@@ -18,12 +18,13 @@ export function validDocument(value) {
   return digit(12, [5,4,3,2,9,8,7,6,5,4,3,2]) === Number(s[12]) &&
     digit(13, [6,5,4,3,2,9,8,7,6,5,4,3,2]) === Number(s[13]) ? s : null;
 }
-export function fiscalProfile(input) {
+export function fiscalProfile(input, requireAddress = true) {
   const document = validDocument(input.document);
   const fields = Object.fromEntries(['legalName','postalCode','street','number','district','city','state'].map(k => [k,String(input[k] || '').trim().slice(0,200)]));
   fields.postalCode = fields.postalCode.replace(/\D/g,'');
   fields.state = fields.state.toUpperCase();
-  if (!document || !Object.values(fields).every(Boolean) || !/^\d{8}$/.test(fields.postalCode) || !/^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/.test(fields.state)) return null;
+  if (!document || !fields.legalName) return null;
+  if (requireAddress && (!Object.values(fields).every(Boolean) || !/^\d{8}$/.test(fields.postalCode) || !/^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/.test(fields.state))) return null;
   return { document, ...fields };
 }
 

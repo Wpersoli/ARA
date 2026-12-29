@@ -2,27 +2,24 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cadastro | ARA</title><link rel="icon" href="/brand-icon.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/auth-modal.css"></head>
 <body><main class="registration">
-  <header><a href="/">← Voltar ao ARA</a><button type="button" onclick="openAraLogin()">Entrar</button></header>
-  <div class="eyebrow">ARA · NOVA CONTA</div><h1>Cadastre seu negócio</h1>
-  <p class="muted">Crie sua conta para configurar o atendimento e solicitar um plano.</p>
-  <a class="google-option" id="google-register">Continuar com Google</a>
-  <form id="registration-form" class="settings card">
-    <h2>Dados de acesso</h2>
-    <label class="field">E-mail<input name="email" type="email" autocomplete="email" required></label>
-    <label class="field">Senha<input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
-    <label class="show-password"><input id="show-password" type="checkbox"> Mostrar senha</label>
-    <h2>Seu negócio</h2><label class="field">Nome do negócio<input name="business" required maxlength="200"></label>
-    <h2>Dados de faturamento</h2>
-    <label class="field">CPF ou CNPJ<input name="document" required maxlength="18"></label>
-    <label class="field">Nome completo ou razão social<input name="legalName" required></label>
-    <label class="field">CEP<input name="postalCode" required autocomplete="postal-code"></label>
-    <label class="field">Logradouro<input name="street" required></label>
-    <label class="field">Número<input name="number" required></label>
-    <label class="field">Bairro<input name="district" required></label>
-    <label class="field">Cidade<input name="city" required></label>
-    <label class="field">UF<input name="state" maxlength="2" required></label>
-    <p class="muted">Os dados informados serão usados para identificar sua conta e preparar o faturamento.</p>
-    <button class="primary" type="submit">Criar minha conta</button><p id="registration-status" role="status"></p>
-  </form>
+<header><a href="/">← Voltar ao ARA</a><button type="button" onclick="openAraLogin()">Entrar</button></header>
+<div class="eyebrow">ARA · NOVA CONTA</div><h1>Cadastre seu negócio</h1>
+<p class="muted">Confirme seus dados e o código recebido por e-mail para criar sua conta.</p>
+<form id="registration-form" class="settings card">
+<h2>Dados de acesso</h2>
+<label class="field">CPF ou CNPJ<input name="document" required maxlength="18"></label>
+<label class="field">Nome completo ou razão social<input name="legalName" required maxlength="200" autocomplete="name"></label>
+<label class="field">Telefone / WhatsApp<input name="phone" type="tel" required autocomplete="tel"></label>
+<label class="field">E-mail<input name="email" type="email" required autocomplete="email"></label>
+<label class="field">Repetir e-mail<input name="repeatEmail" type="email" required autocomplete="off"></label>
+<label class="field">Crie sua senha<input name="password" type="password" minlength="10" required autocomplete="new-password"></label>
+<label class="field">Repetir senha<input name="repeatPassword" type="password" minlength="10" required autocomplete="new-password"></label>
+<label class="show-password"><input id="show-password" type="checkbox"> Mostrar senha</label>
+<p class="muted">O documento será validado pelos dígitos verificadores. Seus dados serão usados para identificar sua conta.</p>
+<button class="primary" type="submit">Enviar código por e-mail</button><p id="registration-status" role="status"></p>
+</form>
+<form id="verify-registration" class="settings card" hidden><h2>Confirme seu e-mail</h2>
+<label class="field">Código de 6 dígitos<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+<button class="primary" type="submit">Confirmar cadastro</button><button class="secondary" id="back-registration" type="button">Voltar</button><p role="status"></p></form>
 </main><script src="/auth-modal.js"></script><script src="/cadastro.js"></script></body></html>
 

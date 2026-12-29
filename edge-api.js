@@ -194,22 +194,42 @@ async function api(req, path) {
   }
   if (req.method === 'POST' && path === '/api/signup') {
     const input = await readInput(req);
-    const fiscal = fiscalProfile(input);
-    if (!fiscal) return json({ error: 'Informe CPF ou CNPJ válido e endereço de faturamento completo.' }, 400);
+    const fiscal = fiscalProfile(input, false);
+    if (!fiscal) return json({ error:'CPF ou CNPJ inválido, ou nome não informado.' },400);
     const email = String(input.email || '').trim().toLowerCase();
     const password = String(input.password || '');
     const business = String(input.business || '').trim().slice(0,5000);
-    if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 10 || !business) return json({ error: 'Informe e-mail válido, senha de 10 caracteres e nome do negócio' }, 400);
+    const phone = digits(input.phone);
+    if (!/^\S+@\S+\.\S+$/.test(email) || email !== String(input.repeatEmail || '').trim().toLowerCase() || password.length < 10 || password !== input.repeatPassword || !/^\d{10,13}$/.test(phone) || !business) return json({ error: 'Confira telefone, e-mails e senhas. Use pelo menos 10 caracteres na senha.' },400);
     if (email === (await settings()).admin_email) return json({ error: 'Conta administrativa reservada' }, 403);
     if (await one('ara_businesses','email',email)) return json({ error: 'Este e-mail já está cadastrado' }, 409);
     let code;
     do { code = randomBytes(4).toString('hex').toUpperCase(); } while (await one('ara_businesses','code',code));
     const salt = randomBytes(16).toString('hex');
-    const { error } = await supabase.rpc('ara_create_business', { p_code: code, p_email: email, p_salt: salt, p_hash: await hashPassword(password,salt), p_business: business, p_fiscal: fiscal });
-    if (error?.code === '23505') return json({ error: 'E-mail ou documento já cadastrado.' }, 409);
+    const apiKey = Deno.env.get('BREVO_API_KEY'), sender = Deno.env.get('BREVO_SENDER_EMAIL');
+    if (!apiKey || !sender) return json({ error:'Envio de confirmação por e-mail ainda não configurado.' },503);
+    const challenge = randomBytes(32).toString('hex');
+    const verification = String(parseInt(randomBytes(4).toString('hex'),16) % 1000000).padStart(6,'0');
+    await supabase.from('ara_pending_signup').delete().lt('expires_at',new Date().toISOString());
+    const { error } = await supabase.from('ara_pending_signup').insert({ id:challenge,email,document:fiscal.document,code_hash:sha(challenge+verification),expires_at:new Date(Date.now()+600000).toISOString(),payload:{code,salt,hash:await hashPassword(password,salt),business,fiscal,legalName:fiscal.legalName,phone} });
+    if (error?.code === '23505') return json({ error:'E-mail ou documento já possui cadastro ou confirmação pendente.' },409);
     if (error) throw error;
-    const data = await one('ara_businesses','code',code);
-    return json(accountResult(data, await settings()), 201, { 'set-cookie': await newSession(email) });
+    const sent = await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':apiKey,'content-type':'application/json'},body:JSON.stringify({sender:{name:'ARA',email:sender},to:[{email}],subject:'Confirme seu cadastro ARA',textContent:'Seu código de cadastro é '+verification+'. Expira em 10 minutos.'})});
+    if (!sent.ok) {
+      await supabase.from('ara_pending_signup').delete().eq('id',challenge);
+      return json({error:'Não foi possível enviar o código.'},503);
+    }
+    return json({challenge,requiresCode:true});
+  }
+  if (req.method === 'POST' && path === '/api/signup-code') {
+    if (!await authAllowed(req)) return json({error:'Tente novamente mais tarde.'},429);
+    const input = await readInput(req);
+    if (!/^[a-f0-9]{64}$/.test(input.challenge || '') || !/^\d{6}$/.test(input.code || '')) return json({error:'Código inválido.'},400);
+    const {data:email,error} = await supabase.rpc('ara_finish_signup',{p_id:input.challenge,p_hash:sha(input.challenge+input.code)});
+    if (error?.code === '23505') return json({error:'E-mail ou documento já cadastrado.'},409);
+    if (error) throw error;
+    if (!email) return json({error:'Código inválido ou expirado.'},401);
+    return json({ok:true},201,{'set-cookie':await newSession(email)});
   }
   if (req.method === 'POST' && path === '/api/login') {
     const input = await readInput(req);
@@ -234,6 +254,50 @@ async function api(req, path) {
   }
   const selected = await loginBusiness(req);
   if (!selected) return json({ error: 'Faça login para continuar' }, 401);
+  if (req.method === 'GET' && path === '/api/profile') {
+    const p = await one('ara_user_profiles','business_code',selected.code);
+    return json({ profile: { displayName:p?.display_name || selected.business, phone:p?.phone || '', address:p?.address || '', avatar:p?.avatar || '', email:selected.email } });
+  }
+  if (req.method === 'PUT' && path === '/api/profile') {
+    const p = await readInput(req);
+    const avatar = String(p.avatar || '');
+    if (avatar && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(avatar) || avatar.length > 50000) return json({error:'Foto inválida ou muito grande.'},400);
+    const {error} = await supabase.from('ara_user_profiles').upsert({business_code:selected.code,display_name:String(p.displayName || '').trim().slice(0,200),phone:String(p.phone || '').slice(0,30),address:String(p.address || '').slice(0,500),avatar});
+    if (error) throw error;
+    return json({ok:true});
+  }
+  if (req.method === 'POST' && ['/api/change-password','/api/change-email'].includes(path)) {
+    const p = await readInput(req);
+    const given = await hashPassword(String(p.currentPassword || ''),selected.salt);
+    if (!timingSafeEqual(Buffer.from(given,'hex'),Buffer.from(selected.password_hash,'hex'))) return json({error:'Senha atual incorreta.'},401);
+    if (path === '/api/change-password') {
+      if (String(p.password || '').length < 10 || p.password !== p.repeatPassword) return json({error:'Confira a nova senha.'},400);
+      const salt = randomBytes(16).toString('hex');
+      const {error} = await supabase.from('ara_businesses').update({salt,password_hash:await hashPassword(p.password,salt)}).eq('code',selected.code);
+      if (error) throw error;
+      await supabase.from('ara_sessions').delete().eq('email',selected.email);
+      return json({ok:true},200,{'set-cookie':await newSession(selected.email)});
+    }
+    const email = String(p.email || '').trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email) || await one('ara_businesses','email',email) || email === (await settings()).admin_email) return json({error:'E-mail inválido ou já cadastrado.'},400);
+    const key = Deno.env.get('BREVO_API_KEY'), sender = Deno.env.get('BREVO_SENDER_EMAIL');
+    if (!key || !sender) return json({error:'Envio por e-mail não configurado.'},503);
+    const id = randomBytes(32).toString('hex'), code = String(parseInt(randomBytes(4).toString('hex'),16)%1000000).padStart(6,'0');
+    const {error} = await supabase.from('ara_email_changes').insert({id,business_code:selected.code,new_email:email,code_hash:sha(id+code),expires_at:new Date(Date.now()+600000).toISOString()});
+    if (error) throw error;
+    const sent = await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':key,'content-type':'application/json'},body:JSON.stringify({sender:{name:'ARA',email:sender},to:[{email}],subject:'Alteração de e-mail ARA',textContent:'Código de confirmação: '+code})});
+    if (!sent.ok) { await supabase.from('ara_email_changes').delete().eq('id',id); return json({error:'Falha no envio.'},503); }
+    return json({challenge:id});
+  }
+  if (req.method === 'POST' && path === '/api/confirm-email') {
+    const p = await readInput(req);
+    if (!/^[a-f0-9]{64}$/.test(p.challenge || '') || !/^\d{6}$/.test(p.code || '')) return json({error:'Código inválido.'},400);
+    const {data,error} = await supabase.rpc('ara_finish_email',{p_id:p.challenge,p_hash:sha(p.challenge+p.code),p_business:selected.code});
+    if (error?.code === '23505') return json({error:'E-mail já cadastrado.'},409);
+    if (error) throw error;
+    if (!data) return json({error:'Código inválido ou expirado.'},401);
+    return json({ok:true},200,{'set-cookie':'session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});
+  }
   if (req.method === 'GET' && path === '/api/fiscal') {
     const { data, error } = await supabase.from('ara_fiscal_profiles').select('legal_name,postal_code,street,address_number,district,city,state').eq('business_code',selected.code).maybeSingle();
     if (error) throw error;

@@ -5,6 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/cadastro", "destination": "/cadastro.html" },
+    { "source": "/perfil", "destination": "/perfil.html" },
     { "source": "/painel", "destination": "/painel.html" },
     { "source": "/api/:path*", "destination": "https://cdmkzqvryqjqgwjcdnht.supabase.co/functions/v1/ara-api/api/:path*" },
     { "source": "/webhook", "destination": "https://cdmkzqvryqjqgwjcdnht.supabase.co/functions/v1/ara-api/webhook" },
