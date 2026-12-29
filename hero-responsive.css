@@ -75,3 +75,13 @@
 }
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
 
+/* Espaço entre as ações e a faixa, com duas sequências iguais no letreiro. */
+@media(min-width:761px){
+  .hero-copy{transform:translateY(-12px)}
+}
+.ticker{cursor:pointer;mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.ticker-track{gap:0}
+.ticker-group{display:flex;align-items:center;justify-content:space-around;gap:32px;flex:none;min-width:100vw;padding-inline:24px}
+@media(max-width:760px){.ticker-group{min-width:max-content;gap:24px;padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.ticker{mask-image:none}}
+
