@@ -38,7 +38,9 @@ authForm.append(authSwitch);
 function updateAuthMode() {
   const login = location.hash === '#login';
   document.querySelector('#signup-business').hidden = login;
-  authForm.querySelector('[data-action="signup"]').hidden = login;
+  const signupButton = authForm.querySelector('[data-action="signup"]');
+  signupButton.hidden = login;
+  signupButton.disabled = login;
   const loginButton = authForm.querySelector('[data-action="login"]');
   loginButton.className = login ? 'primary' : 'secondary';
   authSwitch.href = login ? '#cadastro' : '#login';
