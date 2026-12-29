@@ -17,7 +17,19 @@
     <section class="visual-hero studio-hero" aria-labelledby="hero-title">
       <div class="studio-ambient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="studio-hero-inner">
-        <div class="studio-art"><img src="/assets/ara-hero-studio.jpg" alt="Robô ARA com headset apresentando o WhatsApp e mensagens automáticas" width="994" height="887" fetchpriority="high" /></div>
+        <div class="studio-art hero-carousel" role="region" aria-roledescription="carrossel" aria-label="Artes ARA">
+          <div class="hero-slide is-active" role="group" aria-roledescription="slide" aria-label="1 de 3: Assistente ARA"><img src="/assets/ara-slide-robot.jpg" alt="Robô ARA apresentando o WhatsApp em um ambiente de luzes verdes" width="1254" height="1254" fetchpriority="high" /></div>
+          <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="2 de 3: WhatsApp conectado" aria-hidden="true"><img src="/assets/ara-slide-orbit.jpg" alt="Símbolo do WhatsApp sobre um pedestal luminoso com ícones de atendimento" width="1254" height="1254" /></div>
+          <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="3 de 3: Conversas inteligentes" aria-hidden="true"><img src="/assets/ara-slide-chat.jpg" alt="Celular com conversa do assistente ARA e ícones de mensagens" width="1254" height="1254" /></div>
+          <div class="hero-carousel-controls" aria-label="Controles das artes">
+            <button type="button" data-hero-prev aria-label="Arte anterior">‹</button>
+            <button type="button" data-hero-slide="0" aria-label="Mostrar arte 1: Assistente ARA" aria-pressed="true"><span></span></button>
+            <button type="button" data-hero-slide="1" aria-label="Mostrar arte 2: WhatsApp conectado" aria-pressed="false"><span></span></button>
+            <button type="button" data-hero-slide="2" aria-label="Mostrar arte 3: Conversas inteligentes" aria-pressed="false"><span></span></button>
+            <button type="button" data-hero-next aria-label="Próxima arte">›</button>
+            <button type="button" data-hero-pause aria-label="Pausar rotação automática" aria-pressed="false">Ⅱ</button>
+          </div>
+        </div>
         <div class="studio-copy">
           <div class="studio-brand"><img src="/assets/ara-hero-logo.png" alt="ARA" /></div>
           <p class="hero-eyebrow">ATENDIMENTO E RESPOSTAS AUTOMÁTICAS</p>
@@ -41,4 +53,3 @@
   <script src="/auth-modal.js"></script>
 </body>
 </html>
-
