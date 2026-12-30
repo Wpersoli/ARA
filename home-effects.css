@@ -1,6 +1,7 @@
 /* Additive effects: original banner images, sizing and controls stay intact. */
-.site-header .logo img{transition:filter .25s ease}
-.site-header .logo:hover img,.site-header .logo:focus-visible img{filter:drop-shadow(0 0 4px #25d366) drop-shadow(0 0 11px #25d36680)}
+.site-header .logo img{filter:none;transform:scale(1);transform-origin:center;transition:transform .25s ease}
+@media(hover:hover){.site-header .logo:hover img{transform:scale(1.25)}}
+.site-header .logo:focus-visible img,.site-header .logo:active img{filter:none;transform:scale(1.25)}
 .site-header .site-nav a{position:relative;text-decoration:none;transition:color .2s ease}
 .site-header .site-nav a::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:2px;border-radius:2px;background:#087c44;box-shadow:0 0 7px #25d36665;transform:scaleX(0);transform-origin:center;transition:transform .22s ease}
 .site-header .site-nav a:hover::after,.site-header .site-nav a:focus-visible::after,.site-header .site-nav a[aria-current="location"]::after{transform:scaleX(1)}
