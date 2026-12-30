@@ -1,0 +1,30 @@
+/* Scoped exclusively to the illustrative conversation in section 03. */
+.ara-chat-demo{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ara-chat-demo .ara-phone{width:min(310px,100%);padding:8px;border:1px solid #78958a;border-radius:37px;background:linear-gradient(135deg,#34473f,#080e0b 35%,#34473f);box-shadow:0 24px 55px #0006,0 0 32px #49f67c20;overflow:hidden;color:#e9edef;position:relative}
+.ara-chat-demo .ara-phone-status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;background:#0b141a;border-radius:29px 29px 0 0;font:600 10px Arial,sans-serif}
+.ara-chat-demo .ara-phone-island{height:14px;width:75px;border-radius:20px;background:#010403}
+.ara-chat-demo .ara-phone-header{display:flex;align-items:center;gap:8px;background:#202c33;padding:12px 10px;font-size:25px}
+.ara-chat-demo .ara-phone-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#00a884;font-size:18px;font-weight:800;flex:none}
+.ara-chat-demo .ara-phone-header strong{display:block;font:700 13px Arial,sans-serif}
+.ara-chat-demo .ara-phone-header small{display:block;font:11px Arial,sans-serif;color:#b4c9c3;margin-top:4px}
+.ara-chat-demo .ara-phone-call{margin-left:auto;font-size:22px;color:#aebac1}
+.ara-chat-demo .ara-phone-messages{height:294px;overflow:auto;scrollbar-width:none;padding:12px 10px;background-color:#0b141a;background-image:radial-gradient(#29413955 1px,transparent 1px);background-size:19px 19px;font:13px/1.4 Arial,sans-serif}
+.ara-chat-demo .ara-chat-day{width:max-content;margin:0 auto 8px;padding:3px 8px;border-radius:6px;background:#18272f;color:#b8c6cc;font-size:10px}
+.ara-chat-demo .ara-chat-notice{margin:0 auto 12px;text-align:center;color:#c4b88a;font-size:10px;max-width:220px}
+.ara-chat-demo .ara-chat-message{position:relative;max-width:88%;width:fit-content;padding:8px 10px 5px;margin:0 0 9px;background:#202c33;border-radius:0 9px 9px 9px;box-shadow:0 1px 2px #0005;animation:ara-message-in .28s ease-out}
+.ara-chat-demo .ara-chat-message.is-customer{margin-left:auto;background:#005c4b;border-radius:9px 0 9px 9px}
+.ara-chat-demo .ara-chat-meta{display:flex;justify-content:flex-end;gap:4px;margin-top:3px;color:#a6babf;font-size:9px}
+.ara-chat-demo .ara-chat-check{color:#53bdeb;font-weight:700;font-size:12px;line-height:1}
+.ara-chat-demo .ara-chat-typing{display:flex;gap:4px;width:49px;padding:13px 10px;background:#202c33;border-radius:0 9px 9px 9px;margin-bottom:8px}
+.ara-chat-demo .ara-chat-typing[hidden]{display:none}
+.ara-chat-demo .ara-chat-typing i{width:6px;height:6px;background:#aebac1;border-radius:50%;animation:ara-typing .9s ease-in-out infinite}
+.ara-chat-demo .ara-chat-typing i:nth-child(2){animation-delay:.15s}.ara-chat-demo .ara-chat-typing i:nth-child(3){animation-delay:.3s}
+.ara-chat-demo .ara-phone-compose{display:flex;align-items:center;gap:10px;background:#202c33;padding:9px 12px;font:13px Arial,sans-serif;color:#aebac1}
+.ara-chat-demo .ara-phone-compose span:nth-child(2){flex:1}.ara-chat-demo .ara-phone-compose b{display:grid;place-items:center;background:#00a884;color:#08281e;width:28px;height:28px;border-radius:50%}
+.ara-chat-demo .ara-phone-home{height:18px;background:#0b141a;border-radius:0 0 29px 29px;position:relative}.ara-chat-demo .ara-phone-home::after{content:"";position:absolute;left:34%;right:34%;top:8px;height:3px;border-radius:3px;background:#c7d5d0}
+.ara-chat-demo-controls{display:flex;align-items:center;gap:7px;color:#b2cbbd}.ara-chat-demo-controls>span{font-size:9px;letter-spacing:.12em;margin-right:7px}.ara-chat-demo-controls button{display:grid;place-items:center;width:32px;height:32px;border:1px solid #588d6b;border-radius:50%;background:#103623;color:#b5ff8e;font-size:19px;cursor:pointer}.ara-chat-demo-controls button:hover{background:#205a37}.ara-chat-demo-controls button:focus-visible{outline:2px solid #b3ff82;outline-offset:3px}
+.ara-chat-demo .ara-chat-transcript{max-width:310px;font-size:12px;color:#bbd0c3}.ara-chat-demo .ara-chat-transcript summary{cursor:pointer;text-align:center}.ara-chat-demo .ara-chat-transcript p{margin:8px 0;font-size:12px}
+.ara-chat-demo.is-paused .ara-chat-typing i{animation-play-state:paused}
+@keyframes ara-message-in{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ara-typing{0%,70%,100%{opacity:.4;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.ara-chat-demo .ara-chat-message,.ara-chat-demo .ara-chat-typing i{animation:none}}
