@@ -1,11 +1,11 @@
-/* Original supplied artwork is preserved without resampling or distortion. */
-.site-header .logo,.site-footer .logo{letter-spacing:-.045em;white-space:nowrap}
-.site-header .logo img,.site-footer .logo img,.ara-assistant-head img{object-fit:contain;background:#fff;border-radius:9px}
-.site-header .logo img{width:40px;height:40px}
-.banner-brand img{background:#fff;border-radius:12px;object-fit:contain;aspect-ratio:1}
-.banner-brand strong{font-style:normal;letter-spacing:-.04em}
-.aha-signature{padding-top:28px;padding-bottom:8px}
-.aha-signature img{display:block;width:min(360px,100%);height:auto;background:#fff;border-radius:12px}
-.registration .aha-registration-logo{display:block;width:min(290px,100%);height:auto;margin:20px 0;mix-blend-mode:multiply}
-.brand{white-space:nowrap}
-@media(max-width:760px){.site-header .logo{font-size:24px;gap:6px}.site-header .logo img{width:32px;height:32px}.aha-signature img{width:min(290px,100%)}.banner-brand strong{font-size:32px}}
+/* Complete original brand assets with real alpha transparency. */
+.site-header .aha-header-logo{display:block;width:clamp(160px,16vw,225px);line-height:0;flex-shrink:0}
+.site-header .aha-header-logo img{display:block;width:100%;height:auto;background:transparent;border-radius:0;object-fit:contain}
+.banner-hero .aha-full-brand{display:block;width:min(100%,360px);margin-bottom:18px;filter:none;line-height:0}
+.banner-hero .aha-full-brand img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;background:transparent;border-radius:0}
+.site-footer .aha-footer-logo{display:block;width:min(320px,100%);line-height:0}
+.site-footer .aha-footer-logo img{display:block;width:100%;height:auto;object-fit:contain;background:transparent;border-radius:0}
+.ara-assistant-head img{object-fit:contain;background:transparent;border-radius:0}
+.registration .aha-registration-logo{display:block;width:min(330px,100%);height:auto;margin:20px 0;background:transparent}
+.aha-panel-logo{display:block;width:100%;max-width:190px;height:auto}
+@media(max-width:760px){.site-header .aha-header-logo{width:clamp(108px,28vw,155px)}.banner-hero .aha-full-brand{width:min(270px,85%);margin-bottom:10px}.site-footer .aha-footer-logo{width:min(290px,100%)}}

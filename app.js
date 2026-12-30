@@ -4,7 +4,7 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '
 app.innerHTML = `
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><span>A-HA.</span></div>
+    <div class="brand"><a href="/" aria-label="A-HA., início"><img class="aha-panel-logo" src="/assets/aha-logo-on-light.png" alt="A-HA. — Atendimento Humanizado e Automatizado" /></a></div>
     <nav class="nav" aria-label="Navegação"><a href="#inicio" class="active">⌂ &nbsp; Início</a><a href="#configurar">⚙ &nbsp; Configurar</a><a href="#testar">◯ &nbsp; Testar respostas</a><a href="#contatos">☷ &nbsp; Contatos</a><a href="#conexao">◎ &nbsp; Conexão</a><a href="#admin" id="admin-nav" hidden>◆ &nbsp; Administração</a></nav>
     <div class="side-help"><strong>Uma função, bem clara</strong>Respostas automáticas para clientes no WhatsApp.</div>
   </aside>
