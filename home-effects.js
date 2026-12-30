@@ -23,7 +23,7 @@
   // Coordinates use each original image's natural viewBox. SVG slice alignment
   // follows the same object-position as banner-art at each responsive breakpoint.
   const points = [
-    [[855,160,65],[801,245,78],[1334,315,155],[1902,365,84]],
+    [[909,145,70],[813,560,65],[1435,277,120],[1931,437,62]],
     [[190,255,130],[755,126,95],[834,346,105],[263,499,92]],
     [[1034,337,105],[1190,260,105],[1356,193,105],[1600,332,240]]
   ];
@@ -49,7 +49,9 @@
       aura.setAttribute('rx', '380'); aura.setAttribute('ry', '340');
       aura.setAttribute('fill', `url(#${id})`); aura.classList.add('ara-glow-aura'); svg.prepend(aura);
     }
-    slide.querySelector('.banner-art').after(svg); overlays.push(svg);
+    if (index === 0) slide.querySelector('.aha-first-art').after(svg);
+    else slide.querySelector('.banner-art').after(svg);
+    overlays.push(svg);
   });
   const mobile = matchMedia('(max-width:760px)');
   function alignOverlays() {

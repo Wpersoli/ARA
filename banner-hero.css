@@ -33,3 +33,7 @@
 @media(prefers-reduced-motion:no-preference){.banner-slide.is-active .banner-content{animation:ara-banner-enter .65s ease-out}.banner-brand{filter:drop-shadow(0 0 14px #56ff4430)}}
 @keyframes ara-banner-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(max-width:760px){.banner-hero{height:clamp(560px,calc(100svh - 104px),680px)}.banner-art{height:43%;object-position:100% center}.banner-slide-2 .banner-art{object-position:0% center}.banner-slide-3 .banner-art{object-position:100% center}.banner-content,.banner-slide-2 .banner-content{top:39%;height:56%}.banner-shade,.banner-slide-2 .banner-shade{background:linear-gradient(to bottom,transparent 33%,#03291b 43%)}}
+/* New first slide: preserve subject proportions; separate mobile composition. */
+.banner-slide-1 .aha-first-art{position:absolute;inset:0;display:block}
+.banner-slide-1 .banner-shade{background:linear-gradient(90deg,#00101bc4,transparent 62%)}
+@media(max-width:760px){.banner-slide-1{background:#00101b}.banner-slide-1 .aha-first-art{height:43%}.banner-slide-1 .aha-first-art .banner-art{height:100%;object-fit:contain;object-position:center top}.banner-slide-1 .banner-shade{background:linear-gradient(to bottom,transparent 34%,#00101b 43%)}.banner-slide-1 .ara-banner-glow{display:none}}
