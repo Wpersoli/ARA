@@ -44,7 +44,7 @@
 @media(prefers-reduced-motion:reduce){.banner-hero .banner-slide,.banner-hero .banner-slide .banner-art{transition:none}.banner-hero .banner-slide .banner-art{filter:none}}
 
 .hero-dark-mist{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 20% 65%,#18242b70,transparent 55%),radial-gradient(ellipse at 80% 30%,#23313955,transparent 60%),#000000f5;backdrop-filter:blur(24px) brightness(.3);-webkit-backdrop-filter:blur(24px) brightness(.3)}
-@media(prefers-reduced-motion:reduce){.hero-dark-mist{display:none}}
+/* Opacity-only fade remains enabled; no zoom, blur or lateral motion. */
 
 .banner-hero .hero-carousel-controls{z-index:11}
 /* Reference video: uniform fade to black, switch at midpoint, fade back in. */

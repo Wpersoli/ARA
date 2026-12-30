@@ -10,7 +10,6 @@ const revealItems = document.querySelectorAll('.reveal');
   shade.className = 'hero-dark-mist'; shade.setAttribute('aria-hidden', 'true');
   carousel.append(shade);
   let current = 0, timer, animation, sequence = 0, paused = false;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function schedule(delay = 10000) {
     clearTimeout(timer);
     if (!paused && !document.hidden) timer = setTimeout(() => show(current + 1), delay);
@@ -30,7 +29,6 @@ const revealItems = document.querySelectorAll('.reveal');
     const run = ++sequence;
     animation?.cancel(); shade.style.opacity = '0';
     schedule();
-    if (reduced.matches) { activate(next); animation = null; return; }
     try {
       animation = shade.animate([{opacity:0},{opacity:1}], {duration:2500,easing:'linear',fill:'forwards'});
       await animation.finished;
