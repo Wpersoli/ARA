@@ -45,3 +45,74 @@ main .faq-section{padding-top:24px}.faq-section .faq-list{max-width:920px;margin
 @media(max-width:900px){.site-header .site-nav{gap:14px;font-size:12px}.site-header .nav-wrap{gap:14px}.landing-grid.four{grid-template-columns:repeat(2,1fr)}.landing-segments .landing-card:nth-child(2){border-right:0}}
 @media(max-width:760px){main .landing-section{padding:34px 0}.landing-grid.three,.landing-grid.four,.pillars-wrap,.pillar-grid,.landing-practice .feature-layout{grid-template-columns:1fr}.landing-grid{gap:10px}.landing-card,.landing-step{padding:15px}.landing-segments .landing-card{border-right:0;border-bottom:1px solid #a9c8aa;padding:12px 0}.landing-practice .feature-copy{order:0}.landing-practice .feature-layout{gap:24px}.final-cta{width:calc(100% - 36px);padding:18px}.final-cta .final-layout{display:flex;align-items:flex-start;flex-direction:column;gap:12px}.final-layout .button{margin:0}.site-header .site-nav.open{top:68px}.landing-heading{margin-bottom:18px}}
 @media(max-width:420px){.final-cta{width:calc(100% - 28px)}}
+
+/* Shared content edges and spacing across the homepage. */
+:root{
+  --home-max:1200px;
+  --home-gutter:clamp(18px,4vw,56px);
+  --home-width:min(var(--home-max),calc(100% - 2 * var(--home-gutter)));
+  --home-space:clamp(32px,4.5vw,64px);
+  --home-gap:clamp(12px,1.7vw,24px);
+}
+body .container{width:var(--home-width);max-width:none;margin-inline:auto}
+.site-header .nav-wrap{height:76px;gap:clamp(12px,1.8vw,28px);justify-content:space-between}
+.site-header .aha-header-logo{width:clamp(140px,13vw,190px)}
+.site-header .site-nav{margin:0 auto;gap:clamp(12px,1.4vw,24px);align-items:center;white-space:nowrap;font-size:clamp(12px,1.05vw,15px)}
+.site-header .nav-actions{display:flex;align-items:center;gap:10px;flex:none}
+.site-header .nav-actions [hidden]{display:none!important}
+.site-header .nav-cta,.site-header .nav-login{white-space:nowrap}
+main .landing-section{padding:var(--home-space) 0}
+main .landing-practice{padding:var(--home-space) 0}
+.landing-heading{margin:0 auto clamp(20px,2.4vw,34px)}
+.landing-grid,.pillar-grid,.plans-section .plan-grid{gap:var(--home-gap)}
+.landing-card,.landing-step{padding:clamp(14px,1.6vw,24px)}
+.landing-grid .landing-card,.landing-grid .landing-step{height:100%}
+.landing-practice .feature-layout{gap:var(--home-gap)}
+.landing-practice .feature-visual{min-height:0}
+.landing-practice .feature-copy{max-width:560px}
+.pillars-wrap{gap:var(--home-gap)}
+.final-cta{width:var(--home-width);margin:var(--home-space) auto;padding:clamp(16px,2vw,28px)}
+.final-cta .container{width:100%}
+.plans-section .plan-grid,.faq-section .faq-list{max-width:none}
+.plans-section .plan-card{padding:clamp(16px,2vw,28px)}
+.plans-section .plans-footnote{max-width:none}
+main .faq-section{padding-top:0}
+.faq-section .faq-list details{margin:0 0 10px}
+.site-footer{padding:clamp(22px,3vw,42px) 0}
+.footer-wrap{flex-wrap:wrap;gap:16px}
+@media(min-width:761px){
+  .banner-hero .banner-content{
+    padding-left:max(var(--home-gutter),calc((100vw - var(--home-max)) / 2));
+    padding-right:clamp(16px,2vw,32px)
+  }
+  .banner-hero .banner-slide-2 .banner-content{
+    padding-left:clamp(20px,3vw,48px);
+    padding-right:max(var(--home-gutter),calc((100vw - var(--home-max)) / 2))
+  }
+}
+@media(max-width:1100px){
+  .site-header .menu-toggle{display:block;padding:6px;flex:none}
+  .site-header .site-nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:18px var(--home-gutter);background:#fcf5eb;flex-direction:column;align-items:flex-start;gap:18px;white-space:normal;border-bottom:1px solid #d5ddd3}
+  .site-header .site-nav.open{display:flex}
+  .site-header .nav-actions{margin-left:auto}
+}
+@media(max-width:760px){
+  .site-header .nav-wrap{height:64px;gap:8px}
+  .site-header .aha-header-logo{width:clamp(100px,27vw,150px)}
+  .site-header .nav-actions{gap:6px}
+  .site-header .nav-cta,.site-header .nav-login{padding:8px 10px;font-size:11px}
+  .site-header .nav-login svg{width:14px;height:14px}
+  .landing-practice .feature-copy{max-width:none}
+  .landing-practice .feature-layout{gap:24px}
+  .landing-grid.four{grid-template-columns:1fr 1fr}
+  .landing-segments .landing-card{border-right:0}
+  .landing-grid.four .landing-card{display:block}
+  .landing-grid.four .landing-icon{margin-bottom:7px}
+  .final-cta{width:var(--home-width)}
+  .footer-wrap{align-items:flex-start}
+}
+@media(max-width:420px){
+  .site-header .nav-cta span,.site-header .nav-login svg{display:none}
+  .site-header .nav-cta,.site-header .nav-login{padding:8px}
+  .site-header .menu-toggle{font-size:22px}
+}
