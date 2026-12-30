@@ -44,3 +44,18 @@ body .banner-hero{font-family:'DM Sans',Arial,sans-serif;color:#effff3}
 .answer{background:#e6ffda;color:#111b21;border-color:#c5dabd}.notice{background:#e6ffda;color:#111b21;border-color:#c5dabd}.status{background:#d9fdd3;color:#075e3b}.pending{background:#fff0c2;color:#664d00}
 @media(max-width:760px){.site-header .nav-cta,.site-header .nav-login{padding:8px 11px}.site-header .site-nav a{color:#111b21}}
 html{background:#fcf5eb}.registration header a{color:#111b21;text-decoration:none}.registration header a:hover{text-decoration:underline;text-decoration-color:#25d366;text-underline-offset:4px}
+/* Consistent finishing for account, contacts and plan configuration. */
+.title-channel{color:#087c44}.channel-badge{background:#e6ffda;border-color:#c5dabd;color:#075e3b;font-weight:400}.channel-dot{background:#25d366;box-shadow:0 0 0 4px #25d36620}
+.contact{background:#fff;border-color:#111b2124;color:#111b21}.contact summary span{color:#54656f}.contact-messages{border-color:#111b2124;background:#fcf5eb}
+.admin-business,.fiscal-fields{background:#fff;border-color:#111b2124}.admin-business code{color:#075e3b;overflow-wrap:anywhere}.fiscal-fields legend{color:#111b21;font-weight:400}
+.customer-plan-grid article{background:#fff;border-color:#111b2124;color:#111b21}.customer-plan-grid article h3{font-weight:400}.customer-plan-grid button:disabled{opacity:.6;cursor:not-allowed}
+.registration input::placeholder,.main input::placeholder,.ara-login-dialog input::placeholder{color:#64747d;opacity:1}
+.registration input[type=checkbox],.ara-login-dialog input[type=checkbox],.main input[type=checkbox]{accent-color:#087c44}
+.registration button:disabled,.main button:disabled,.ara-login-dialog button:disabled{cursor:not-allowed;opacity:.6}
+.site-header a:focus-visible,.site-header button:focus-visible,.section a:focus-visible,.section button:focus-visible,.intro-band a:focus-visible,.feature-copy a:focus-visible,.final-cta a:focus-visible,.site-footer a:focus-visible,.registration a:focus-visible,.registration button:focus-visible,.main button:focus-visible,.main a:focus-visible,.ara-login-dialog button:focus-visible,.ara-login-dialog a:focus-visible,.faq-list summary:focus-visible{outline:2px solid #087c44;outline-offset:5px}
+.feature-copy a:focus-visible,.site-footer a:focus-visible{outline-color:#25d366}
+.faq-list details[open]{background:#ffffff70;border-radius:14px;padding-inline:16px}.faq-list summary{gap:18px}.faq-list summary span{flex:none}
+.registration .primary,.registration .secondary,.main .primary,.main .secondary,.dialog-submit,.dialog-back{transition:background .2s,color .2s,border-color .2s;min-height:44px}
+.registration .primary:active,.main .primary:active,.dialog-submit:active{background:#d9fdd3;color:#111b21}
+@media(max-width:600px){.registration .primary,.registration .secondary{max-width:100%;white-space:normal}.registration header{gap:16px}.field input,.field textarea,.field select,.ara-login-dialog input:not([type=checkbox]){font-size:16px}.customer-plan-grid article{padding:16px}.footer-wrap{row-gap:22px}.footer-wrap a{line-height:1.5}}
+@media(prefers-reduced-motion:reduce){.registration button,.main button,.ara-login-dialog button{transition:none}}
