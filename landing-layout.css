@@ -219,3 +219,27 @@ body.home-page{
 @media(min-width:1800px){
  :root{--home-max:clamp(1200px,calc(60vw + 120px),1664px)}
 }
+
+/* Blend the artwork into the extended background only when side space exists. */
+@media(min-width:761px){
+ .home-page .banner-hero .banner-slide-1{--stage-art:url('/assets/aha-banner-robot-v2.jpg')}
+ .home-page .banner-hero .banner-slide-2{--stage-art:url('/assets/ara-banner-phone.jpg')}
+ .home-page .banner-hero .banner-slide-3{--stage-art:url('/assets/ara-banner-orbit.jpg')}
+ .home-page .banner-hero .banner-slide::before{
+  display:block;position:absolute;inset:-40px;z-index:0;pointer-events:none;
+  background:var(--stage-art) center center / cover no-repeat;
+  filter:blur(38px) brightness(.62);opacity:.85;
+ }
+}
+/* The stage reaches its height-based width limit on very wide or short screens. */
+
+@media(min-width:761px){
+ .home-page .banner-hero{container-type:inline-size;container-name:hero-stage}
+}
+@container hero-stage (min-width:761px){
+ .home-page .banner-hero .banner-slide>.banner-art,
+ .home-page .banner-hero .aha-first-art{
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%);
+ }
+}
