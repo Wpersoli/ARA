@@ -1,63 +1,68 @@
 const revealItems = document.querySelectorAll('.reveal');
-// One stable layout, three artworks; each artwork advances every ten seconds.
+// Five-second fade through black; slide changes occur ten seconds apart.
 (() => {
   const carousel = document.querySelector('.hero-carousel');
   if (!carousel) return;
   const slides = [...carousel.querySelectorAll('.hero-slide')];
   const selectors = [...carousel.querySelectorAll('[data-hero-slide]')];
   const pauseButton = carousel.querySelector('[data-hero-pause]');
-  const mist = document.createElement('div');
-  mist.className = 'hero-dark-mist';
-  mist.setAttribute('aria-hidden', 'true');
-  carousel.append(mist);
-  let mistAnimation;
-  let current = 0;
-  let timer;
-  let paused = false;
-  const updatePause = () => {
-    pauseButton.setAttribute('aria-pressed', String(paused));
-    pauseButton.setAttribute('aria-label', paused ? 'Retomar rotação automática' : 'Pausar rotação automática');
-    pauseButton.textContent = paused ? '▶' : 'Ⅱ';
-  };
-  const schedule = () => {
+  const shade = document.createElement('div');
+  shade.className = 'hero-dark-mist'; shade.setAttribute('aria-hidden', 'true');
+  carousel.append(shade);
+  let current = 0, timer, animation, sequence = 0, paused = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function schedule(delay = 10000) {
     clearTimeout(timer);
-    if (!paused && !document.hidden) {
-      timer = setTimeout(() => show(current + 1), 10000);
-    }
-  };
-  const show = index => {
-    const next = (index + slides.length) % slides.length;
-    if (next !== current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      mistAnimation?.cancel();
-      mistAnimation = mist.animate([
-        { opacity: 0, transform: 'translateX(-3%) scale(1.08)', offset: 0 },
-        { opacity: 1, transform: 'translateX(-1%) scale(1.08)', offset: .3 },
-        { opacity: 1, transform: 'translateX(1%) scale(1.08)', offset: .7 },
-        { opacity: 0, transform: 'translateX(3%) scale(1.08)', offset: 1 }
-      ], { duration: 5000, easing: 'ease-in-out' });
-    }
-    current = next;
+    if (!paused && !document.hidden) timer = setTimeout(() => show(current + 1), delay);
+  }
+  function activate(index) {
+    current = index;
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === current);
       slide.setAttribute('aria-hidden', String(i !== current));
+      slide.inert = i !== current;
       selectors[i].setAttribute('aria-pressed', String(i === current));
     });
+  }
+  async function show(index) {
+    const next = (index + slides.length) % slides.length;
+    if (next === current && !animation) return;
+    const run = ++sequence;
+    animation?.cancel(); shade.style.opacity = '0';
     schedule();
-  };
+    if (reduced.matches) { activate(next); animation = null; return; }
+    try {
+      animation = shade.animate([{opacity:0},{opacity:1}], {duration:2500,easing:'linear',fill:'forwards'});
+      await animation.finished;
+      if (run !== sequence) return;
+      shade.style.opacity = '1'; animation.cancel();
+      activate(next);
+      animation = shade.animate([{opacity:1},{opacity:0}], {duration:2500,easing:'linear',fill:'forwards'});
+      await animation.finished;
+      if (run !== sequence) return;
+      shade.style.opacity = '0'; animation.cancel(); animation = null;
+    } catch { /* A new selection can replace an in-progress transition. */ }
+  }
+  function syncPlayback() {
+    pauseButton.setAttribute('aria-pressed', String(paused));
+    pauseButton.setAttribute('aria-label', paused ? 'Retomar rotação automática' : 'Pausar rotação automática');
+    pauseButton.textContent = paused ? '▶' : 'Ⅱ';
+    if (animation) { if (paused || document.hidden) animation.pause(); else animation.play(); }
+    schedule();
+  }
   selectors.forEach((button, index) => button.addEventListener('click', () => show(index)));
   carousel.querySelector('[data-hero-prev]').addEventListener('click', () => show(current - 1));
   carousel.querySelector('[data-hero-next]').addEventListener('click', () => show(current + 1));
-  pauseButton.addEventListener('click', () => { paused = !paused; updatePause(); schedule(); });
+  pauseButton.addEventListener('click', () => { paused = !paused; syncPlayback(); });
   carousel.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      show(current + (event.key === 'ArrowRight' ? 1 : -1));
+      event.preventDefault(); show(current + (event.key === 'ArrowRight' ? 1 : -1));
     }
   });
-  document.addEventListener('visibilitychange', schedule);
-  updatePause();
-  schedule();
+  document.addEventListener('visibilitychange', syncPlayback);
+  activate(0); schedule(7500);
 })();
+
 document.querySelectorAll('.nav-cta, .plan-card a[href="/painel"]').forEach(link => { link.href = '/cadastro'; });
 const ticker = document.querySelector('.ticker');
 if (ticker) {

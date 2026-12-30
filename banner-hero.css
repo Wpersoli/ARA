@@ -47,3 +47,8 @@
 @media(prefers-reduced-motion:reduce){.hero-dark-mist{display:none}}
 
 .banner-hero .hero-carousel-controls{z-index:11}
+/* Reference video: uniform fade to black, switch at midpoint, fade back in. */
+.banner-hero .banner-slide{transition:none}
+.banner-hero .banner-slide .banner-art,.banner-hero .banner-slide.is-active .banner-art{filter:none;transition:none}
+.banner-slide.is-active .banner-content{animation:none}
+.banner-hero .hero-dark-mist{inset:0;transform:none;background:#000;backdrop-filter:none;-webkit-backdrop-filter:none}
