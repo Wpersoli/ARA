@@ -1,0 +1,46 @@
+/* Visual reference: supplied WhatsApp screen recording, 00:00–00:18.
+   Hero artwork, dimensions, timing and animations remain in their existing files. */
+body{font-family:Helvetica,Arial,sans-serif;background:#fcf5eb;color:#111b21}
+body .banner-hero{font-family:'DM Sans',Arial,sans-serif;color:#effff3}
+.site-header{background:#fcf5ebf5;border-bottom:1px solid #111b2124;backdrop-filter:blur(12px)}
+.site-header .logo,.site-header .menu-toggle,.site-header .site-nav,.site-header .ara-user-logout{color:#111b21}
+.site-header .site-nav{font-family:Helvetica,Arial,sans-serif;font-weight:400}
+.site-header .site-nav a:hover{color:#087c44}.site-header .logo-dot{color:#25d366}
+.site-header .nav-cta,.site-header .nav-login{font-family:Helvetica,Arial,sans-serif;font-weight:400;border:1px solid #111b21;box-shadow:none;color:#111b21;background:#25d366;padding-block:12px;transition:background .2s,color .2s}
+.site-header .nav-login{background:#fff}.site-header .nav-cta:hover,.site-header .nav-login:hover{background:#111b21;color:#fff;transform:none}
+.site-header .site-nav.open{background:#fcf5eb;border-color:#111b2124}
+.site-header .ara-user-logout{font-weight:400}.site-header .ara-user-avatar{border-color:#111b21;background:#25d366;color:#111b21}
+.intro-band,.section,.faq-section{background:#fcf5eb}
+.intro-copy h2,.section h2,.feature-copy h2,.final-cta h2,.showcase h2{font-family:Helvetica,Arial,sans-serif;font-weight:400;font-style:normal;letter-spacing:-.035em;line-height:1.05;color:#111b21;text-shadow:none}
+.intro-copy h2 em,.section h2 em,.showcase h2 em,.final-cta h2 em{font-style:normal;color:#111b21;font-weight:400}
+.intro-copy p,.section-heading p,.step p,.plan-card>p,.plan-card .plan-highlight span,.plans-footnote,.faq-list p,.muted{color:#445058}
+.kicker,.eyebrow{color:#087c44;font-weight:500;letter-spacing:.09em}
+.intro-visual{border:0;box-shadow:none;border-radius:24px}
+.button,.text-link{font-family:Helvetica,Arial,sans-serif;font-weight:400}
+.button-lime,.button-white,.button-outline{background:#25d366;border:1px solid #111b21;color:#111b21;border-radius:100px;box-shadow:none}
+.button-outline,.button-white{background:#fff}.button-lime:hover,.button-white:hover,.button-outline:hover{background:#111b21;color:#fff;box-shadow:none;transform:none}
+.text-link{color:#111b21;border-color:#25d366}.text-link span{color:inherit}
+.step,.plan-card{background:#fff;border:1px solid #111b211a;box-shadow:none;border-radius:24px}
+.step:hover,.plan-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px #111b210a}
+.step h3,.plan-card h3,.plan-highlight strong{color:#111b21;font-family:Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.025em}
+.step-number,.plan-card .plan-index{color:#54656f;font-weight:400}.step-icon,.plan-card .plan-icon,.plan-business .plan-icon{background:#e6ffda;color:#111b21}
+.plan-business{background:#e6ffda;border:1px solid #111b2126;box-shadow:none;color:#111b21}
+.plan-card li,.plan-business>p,.plan-business .plan-index,.plan-business .plan-highlight span{color:#111b21;font-weight:400}.plan-card li span,.plan-business li span{color:#087c44}.plan-card .plan-rule{background:#111b2120}
+.feature-band{background:#111b21;border:0}.feature-copy h2{color:#fff}.feature-copy h2 em{color:#25d366;font-style:normal;font-weight:400}.feature-copy>p,.feature-copy li{color:#fff;font-weight:400}.feature-copy li span{color:#25d366}.feature-copy .kicker{color:#25d366}.feature-copy .text-link{color:#fff}
+.showcase{background:#e6ffda;border:0;border-radius:0 0 36px 36px}.showcase-card{border:0;box-shadow:none;border-radius:24px}.showcase-card figcaption{color:#fff;font-weight:400}
+.faq-list details{border-color:#111b2126}.faq-list summary{color:#111b21;font-weight:400}.faq-list summary span{color:#111b21}
+.final-cta{background:#e6ffda;color:#111b21;border-radius:32px 32px 0 0}.final-cta p{color:#111b21}.final-cta .kicker{color:#087c44}
+.site-footer{background:#111b21;color:#fff}.site-footer .logo{color:#fff}.footer-bottom{border-color:#ffffff2b;color:#d6dde0}.footer-wrap>a:last-child{font-weight:400}
+.ticker{background:#111b21;border-color:#25d366;color:#fff}.ticker b{color:#25d366}
+/* Registration, sign-in and private-area surfaces: presentation only. */
+.registration,.main{color:#111b21}.registration h1,.registration h2,.title,.section-title{font-family:Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.03em;color:#111b21}
+.card{background:#fff;border:1px solid #111b2124;box-shadow:none;color:#111b21;border-radius:20px}
+.field{color:#111b21;font-weight:400}.field input,.field textarea,.field select,.settings select,#country-code{background:#fff;color:#111b21;border:1px solid #89979d;border-radius:10px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#087c44;outline:2px solid #25d36640;outline-offset:1px}
+.primary,.secondary,.registration header button,.dialog-submit,.dialog-back,.google-option{font-family:Helvetica,Arial,sans-serif;border:1px solid #111b21;border-radius:100px;background:#25d366;color:#111b21;font-weight:400;box-shadow:none}
+.secondary,.dialog-back,.google-option{background:#fff}.primary:hover,.secondary:hover,.dialog-submit:hover,.dialog-back:hover{background:#111b21;color:#fff}
+.sidebar{background:#111b21;border-color:#283840;color:#fff}.sidebar .brand{color:#fff}.sidebar .brand b{color:#25d366}.nav a{color:#d6dde0}.nav a:hover,.nav .active{background:#25d366;color:#111b21}.side-help{background:#202c33;color:#d6dde0;border-color:#3c4c55}
+.ara-login-dialog{font-family:Helvetica,Arial,sans-serif;background:#fcf5eb;color:#111b21;border-color:#111b2133;box-shadow:0 24px 80px #111b2140}.ara-login-dialog h2{font-weight:400}.ara-login-dialog p{color:#445058}.ara-login-dialog label{font-weight:400}.ara-login-dialog input:not([type=checkbox]){background:#fff;color:#111b21;border-color:#89979d}.ara-login-dialog a,.dialog-kicker{color:#087c44}.dialog-close{color:#111b21}
+.answer{background:#e6ffda;color:#111b21;border-color:#c5dabd}.notice{background:#e6ffda;color:#111b21;border-color:#c5dabd}.status{background:#d9fdd3;color:#075e3b}.pending{background:#fff0c2;color:#664d00}
+@media(max-width:760px){.site-header .nav-cta,.site-header .nav-login{padding:8px 11px}.site-header .site-nav a{color:#111b21}}
+html{background:#fcf5eb}.registration header a{color:#111b21;text-decoration:none}.registration header a:hover{text-decoration:underline;text-decoration-color:#25d366;text-underline-offset:4px}
