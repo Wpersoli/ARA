@@ -30,10 +30,10 @@ const revealItems = document.querySelectorAll('.reveal');
     if (next !== current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       mistAnimation?.cancel();
       mistAnimation = mist.animate([
-        { opacity: 0, offset: 0 },
-        { opacity: .82, offset: .45 },
-        { opacity: .82, offset: .55 },
-        { opacity: 0, offset: 1 }
+        { opacity: 0, transform: 'translateX(-3%) scale(1.08)', offset: 0 },
+        { opacity: 1, transform: 'translateX(-1%) scale(1.08)', offset: .3 },
+        { opacity: 1, transform: 'translateX(1%) scale(1.08)', offset: .7 },
+        { opacity: 0, transform: 'translateX(3%) scale(1.08)', offset: 1 }
       ], { duration: 5000, easing: 'ease-in-out' });
     }
     current = next;

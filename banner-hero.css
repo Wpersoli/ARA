@@ -43,5 +43,7 @@
 .banner-hero .banner-slide.is-active .banner-art{filter:blur(0) brightness(1);}
 @media(prefers-reduced-motion:reduce){.banner-hero .banner-slide,.banner-hero .banner-slide .banner-art{transition:none}.banner-hero .banner-slide .banner-art{filter:none}}
 
-.hero-dark-mist{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 25% 60%,#010608ed,transparent 75%),radial-gradient(ellipse at 75% 30%,#030b10ed,transparent 75%),#01070bc4;backdrop-filter:blur(12px)}
+.hero-dark-mist{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 20% 65%,#18242b70,transparent 55%),radial-gradient(ellipse at 80% 30%,#23313955,transparent 60%),#000000f5;backdrop-filter:blur(24px) brightness(.3);-webkit-backdrop-filter:blur(24px) brightness(.3)}
 @media(prefers-reduced-motion:reduce){.hero-dark-mist{display:none}}
+
+.banner-hero .hero-carousel-controls{z-index:11}
