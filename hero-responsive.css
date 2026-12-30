@@ -259,3 +259,20 @@
 .studio-art.hero-carousel .hero-slide img{mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 125%)}
 .studio-art.hero-carousel .hero-slide img{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:auto;height:100%;max-width:100%;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 9%,#000 90%,transparent)}
 .studio-copy{position:relative;z-index:2;isolation:isolate}
+
+/* Luzes decorativas independentes: não alteram as dimensões nem bloqueiam cliques. */
+.studio-ambient::after{content:"";position:absolute;width:clamp(140px,26vw,420px);aspect-ratio:1;right:-8%;top:8%;border-radius:50%;background:radial-gradient(circle,#65ff8a24,transparent 67%);animation:ara-orb-float 14s ease-in-out infinite alternate}
+.studio-ambient::before{background:radial-gradient(ellipse at 78% 45%,#29f97330,transparent 32%)}
+.studio-ambient i{width:6px;height:6px;background:#b0ff9b;box-shadow:0 0 8px #a6ff76,0 0 24px #40fb87;animation-duration:10s}
+.studio-copy .studio-brand{filter:drop-shadow(0 0 12px #60ff4828)}
+.studio-copy h1 span{text-shadow:0 0 22px #5bff4926}
+.studio-copy .hero-button-primary{position:relative;overflow:hidden;box-shadow:0 5px 0 #061b10,0 0 18px #35ff6820}
+.studio-copy .hero-button-primary::after{content:"";position:absolute;inset:-70% auto -70% -55%;width:28%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,#ffffff70,transparent);animation:ara-button-sheen 7s ease-in-out infinite;pointer-events:none}
+.hero-carousel-controls{box-shadow:0 4px 20px #00160b80,0 0 18px #37ff5918;border-color:#61ff9970}
+.hero-carousel-controls button[aria-pressed=true] span{box-shadow:0 0 7px #baff6a,0 0 18px #56ff52}
+.studio-art.hero-carousel::after{content:"";position:absolute;z-index:2;inset:8% 10% 16%;border-radius:50%;border:1px solid #54ff7220;box-shadow:0 0 24px #40ff6e0d,inset 0 0 28px #40ff6e08;transform:rotate(-22deg);animation:ara-halo-breathe 8s ease-in-out infinite;pointer-events:none}
+@keyframes ara-orb-float{from{transform:translate(0,-4%) scale(.9);opacity:.4}to{transform:translate(-12%,18%) scale(1.15);opacity:.85}}
+@keyframes ara-button-sheen{0%,70%{left:-55%;opacity:0}74%{opacity:.6}94%,100%{left:140%;opacity:0}}
+@keyframes ara-halo-breathe{0%,100%{opacity:.25;transform:rotate(-22deg) scale(.96)}50%{opacity:.7;transform:rotate(-16deg) scale(1)}}
+@media(max-width:760px){.studio-ambient::after{width:180px;top:50%;right:-70px}.studio-art.hero-carousel::after{inset:7% 15% 17%}}
+@media(prefers-reduced-motion:reduce){.studio-ambient,.studio-art.hero-carousel::after,.studio-copy .hero-button-primary::after{display:none}.hero-slide{transition:none}}

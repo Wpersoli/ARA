@@ -6,11 +6,9 @@ const revealItems = document.querySelectorAll('.reveal');
   const slides = [...carousel.querySelectorAll('.hero-slide')];
   const selectors = [...carousel.querySelectorAll('[data-hero-slide]')];
   const pauseButton = carousel.querySelector('[data-hero-pause]');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let timer;
-  let paused = reducedMotion.matches;
-  let hovered = false;
+  let paused = false;
   const updatePause = () => {
     pauseButton.setAttribute('aria-pressed', String(paused));
     pauseButton.setAttribute('aria-label', paused ? 'Retomar rotação automática' : 'Pausar rotação automática');
@@ -18,7 +16,7 @@ const revealItems = document.querySelectorAll('.reveal');
   };
   const schedule = () => {
     clearTimeout(timer);
-    if (!paused && !hovered && !document.hidden && !carousel.contains(document.activeElement)) {
+    if (!paused && !document.hidden) {
       timer = setTimeout(() => show(current + 1), 5000);
     }
   };
@@ -35,10 +33,6 @@ const revealItems = document.querySelectorAll('.reveal');
   carousel.querySelector('[data-hero-prev]').addEventListener('click', () => show(current - 1));
   carousel.querySelector('[data-hero-next]').addEventListener('click', () => show(current + 1));
   pauseButton.addEventListener('click', () => { paused = !paused; updatePause(); schedule(); });
-  carousel.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') { hovered = true; schedule(); } });
-  carousel.addEventListener('pointerleave', () => { hovered = false; schedule(); });
-  carousel.addEventListener('focusin', schedule);
-  carousel.addEventListener('focusout', () => setTimeout(schedule, 0));
   carousel.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -46,7 +40,6 @@ const revealItems = document.querySelectorAll('.reveal');
     }
   });
   document.addEventListener('visibilitychange', schedule);
-  reducedMotion.addEventListener('change', event => { paused = event.matches; updatePause(); schedule(); });
   updatePause();
   schedule();
 })();
