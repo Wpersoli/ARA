@@ -1,5 +1,5 @@
 const revealItems = document.querySelectorAll('.reveal');
-// One stable layout, three artworks; each artwork stays visible for five seconds.
+// One stable layout, three artworks; each artwork advances every ten seconds.
 (() => {
   const carousel = document.querySelector('.hero-carousel');
   if (!carousel) return;
@@ -17,7 +17,7 @@ const revealItems = document.querySelectorAll('.reveal');
   const schedule = () => {
     clearTimeout(timer);
     if (!paused && !document.hidden) {
-      timer = setTimeout(() => show(current + 1), 5000);
+      timer = setTimeout(() => show(current + 1), 10000);
     }
   };
   const show = index => {
