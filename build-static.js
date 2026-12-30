@@ -5,6 +5,6 @@ const output = path.join(root, 'dist');
 if (path.dirname(path.resolve(output)) !== path.resolve(root)) throw new Error('Diretório de saída inválido');
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(path.join(output, 'assets'), { recursive: true });
-for (const file of ['index.html', 'painel.html', 'cadastro.html', 'cadastro.js', 'perfil.html', 'perfil.js', 'auth-modal.js', 'auth-modal.css', 'home.css', 'hero-responsive.css', 'home.js', 'whatsapp-theme.css', 'banner-hero.css', 'chat-demo.js', 'chat-demo.css', 'styles.css', 'app.js', 'brand-icon.svg']) fs.copyFileSync(path.join(root, file), path.join(output, file));
+for (const file of ['index.html', 'painel.html', 'cadastro.html', 'cadastro.js', 'perfil.html', 'perfil.js', 'auth-modal.js', 'auth-modal.css', 'home.css', 'hero-responsive.css', 'home.js', 'whatsapp-theme.css', 'banner-hero.css', 'chat-demo.js', 'chat-demo.css', 'assistant-knowledge.js', 'site-assistant.js', 'site-assistant.css', 'styles.css', 'app.js', 'brand-icon.svg']) fs.copyFileSync(path.join(root, file), path.join(output, file));
 for (const file of fs.readdirSync(path.join(root, 'assets'))) if ((file.endsWith('.png') || file.endsWith('.jpg'))) fs.copyFileSync(path.join(root, 'assets', file), path.join(output, 'assets', file));
 console.log('ARA: arquivos públicos preparados em dist/');
