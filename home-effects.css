@@ -1,0 +1,25 @@
+/* Additive effects: original banner images, sizing and controls stay intact. */
+.site-header .logo img{transition:filter .25s ease}
+.site-header .logo:hover img,.site-header .logo:focus-visible img{filter:drop-shadow(0 0 4px #25d366) drop-shadow(0 0 11px #25d36680)}
+.site-header .site-nav a{position:relative;text-decoration:none;transition:color .2s ease}
+.site-header .site-nav a::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:2px;border-radius:2px;background:#087c44;box-shadow:0 0 7px #25d36665;transform:scaleX(0);transform-origin:center;transition:transform .22s ease}
+.site-header .site-nav a:hover::after,.site-header .site-nav a:focus-visible::after,.site-header .site-nav a[aria-current="location"]::after{transform:scaleX(1)}
+.site-header .site-nav a[aria-current="location"]{color:#087c44}
+/* Equal copies make the seam invisible on desktop and mobile. */
+.ticker .ticker-track{gap:0;animation:ara-ticker-scroll 28s linear infinite;animation-play-state:running;will-change:transform}
+.ticker .ticker-group{min-width:100vw;flex-shrink:0;gap:clamp(28px,5vw,80px);padding-inline:32px;justify-content:space-around}
+.ticker.is-paused .ticker-track{animation-play-state:paused}
+@media(hover:hover){.ticker:hover .ticker-track{animation-play-state:paused}}
+.banner-slide .ara-banner-glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+.ara-banner-glow .ara-glow-point,.ara-banner-glow .ara-glow-aura{opacity:0}
+.banner-slide.is-active .ara-glow-point{animation:ara-soft-glow 2.8s ease-in-out infinite;animation-delay:var(--glow-delay,0s)}
+.banner-slide.is-active .ara-glow-aura{animation:ara-aura-glow 3.6s ease-in-out infinite}
+.hero-carousel.effects-paused .ara-banner-glow *,.hero-carousel.effects-offscreen .ara-banner-glow *{animation-play-state:paused!important}
+.ara-assistant-launch{isolation:isolate;position:relative}
+.ara-assistant-launch::before{content:'';position:absolute;inset:-5px;border:1px solid #25d36680;border-radius:50%;pointer-events:none;animation:ara-chat-halo 3s ease-out infinite}
+.ara-assistant.is-open .ara-assistant-launch::before{animation:none;opacity:0}
+@keyframes ara-soft-glow{0%,100%{opacity:.08}50%{opacity:.42}}
+@keyframes ara-aura-glow{0%,100%{opacity:.05}50%{opacity:.28}}
+@keyframes ara-chat-halo{0%{transform:scale(.97);opacity:0}20%{opacity:.6}85%,100%{transform:scale(1.2);opacity:0}}
+@media(max-width:760px){.banner-slide .ara-banner-glow{height:43%}.ticker .ticker-group{min-width:max-content;gap:24px;padding-inline:18px}}
+@media(prefers-reduced-motion:reduce){.ticker .ticker-track{animation:none;will-change:auto}.site-header .logo img,.site-header .site-nav a,.site-header .site-nav a::after{transition:none}.banner-slide.is-active .ara-glow-point,.banner-slide.is-active .ara-glow-aura,.ara-assistant-launch::before{animation:none;opacity:0}}

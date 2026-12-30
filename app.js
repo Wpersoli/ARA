@@ -4,12 +4,12 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '
 app.innerHTML = `
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><span>ARA</span></div>
+    <div class="brand"><span>A-HA.</span></div>
     <nav class="nav" aria-label="Navegação"><a href="#inicio" class="active">⌂ &nbsp; Início</a><a href="#configurar">⚙ &nbsp; Configurar</a><a href="#testar">◯ &nbsp; Testar respostas</a><a href="#contatos">☷ &nbsp; Contatos</a><a href="#conexao">◎ &nbsp; Conexão</a><a href="#admin" id="admin-nav" hidden>◆ &nbsp; Administração</a></nav>
     <div class="side-help"><strong>Uma função, bem clara</strong>Respostas automáticas para clientes no WhatsApp.</div>
   </aside>
   <main class="main" id="inicio">
-    <header class="topbar"><div><div class="eyebrow">ARA · Atendimento e Respostas Automáticas</div><h1 class="title">Atendimento automático para seu negócio <span class="title-channel">no WhatsApp</span></h1><div class="muted">Um link e respostas próprias para cada negócio.</div></div><div class="channel-badge" aria-label="Canal de atendimento: WhatsApp"><span class="channel-dot" aria-hidden="true"></span>WhatsApp</div></header>
+    <header class="topbar"><div><div class="eyebrow">A-HA. · Atendimento Humanizado e Automatizado</div><h1 class="title">Atendimento automático para seu negócio <span class="title-channel">no WhatsApp</span></h1><div class="muted">Um link e respostas próprias para cada negócio.</div></div><div class="channel-badge" aria-label="Canal de atendimento: WhatsApp"><span class="channel-dot" aria-hidden="true"></span>WhatsApp</div></header>
     <div class="notice" id="notice">Cadastre seu negócio para criar um link exclusivo. A conexão com o WhatsApp ainda não está ativa.</div>
     <section class="card demo" id="demo"><h2 class="section-title">Experimente sem cadastro</h2><p class="muted">Simule uma pergunta ao Café Exemplo. Esta demonstração não envia mensagens pelo WhatsApp nem cria contatos.</p><div class="demo-prompts"><button class="secondary" type="button" data-demo-question="Qual é o horário?">Horário</button><button class="secondary" type="button" data-demo-question="Aceitam cartão?">Pagamento</button><button class="secondary" type="button" data-demo-question="Qual o preço do cappuccino?">Preço</button></div><label class="field">Pergunta do cliente<input id="demo-question" placeholder="Ex.: Fazem entrega?"></label><button class="primary" id="demo-try" type="button">Ver resposta</button><div class="answer" id="demo-answer" aria-live="polite">A resposta aparecerá aqui.</div></section>
     <section class="card auth" id="auth"><h2 class="section-title">Acesse sua área</h2><p class="muted">Crie sua conta ou entre para configurar seu negócio.</p><form id="auth-form" class="settings"><label class="field">E-mail<input name="email" type="email" autocomplete="email" required></label><label class="field">Senha<input name="password" type="password" minlength="10" autocomplete="current-password" required></label><label class="field" id="signup-business">Nome do negócio<input name="business" placeholder="Ex.: Pet Shop Central"></label><div class="actions"><button class="primary" type="submit" data-action="signup">Criar conta</button><button class="secondary" type="submit" data-action="login">Entrar</button></div><span id="auth-status" role="status" class="muted"></span></form></section>
@@ -100,11 +100,11 @@ updateAuthMode();
 document.querySelector('#private').insertAdjacentHTML('afterbegin', `
   <section class="card customer-plans" id="meu-plano">
     <div class="eyebrow">ÁREA DO CLIENTE</div>
-    <h2 class="section-title">Seu plano ARA</h2>
+    <h2 class="section-title">Seu plano A-HA.</h2>
     <p class="muted" id="request-status" role="status">Escolha um plano para solicitar a contratação.</p>
     <div class="customer-plan-grid">
-      <article><h3>Lite</h3><p>Até 10 respostas por dia pelo número central do ARA.</p><button class="primary" type="button" data-request-plan="lite">Solicitar Lite</button></article>
-      <article><h3>Business</h3><p>Atendimento pelo seu número e conexão Meta, sem limite diário do ARA.</p><button class="primary" type="button" data-request-plan="business">Solicitar Business</button></article>
+      <article><h3>Lite</h3><p>Até 10 respostas por dia pelo número central do A-HA.</p><button class="primary" type="button" data-request-plan="lite">Solicitar Lite</button></article>
+      <article><h3>Business</h3><p>Atendimento pelo seu número e conexão Meta, sem limite diário do A-HA.</p><button class="primary" type="button" data-request-plan="business">Solicitar Business</button></article>
     </div>
     <p class="muted">A solicitação será analisada pelo administrador. Nenhuma cobrança é realizada nesta etapa.</p>
   </section>`);
@@ -214,7 +214,7 @@ async function loadContacts() {
   const list = document.querySelector('#contacts-list');
   try {
     const { contacts } = await api('/api/contacts');
-    list.innerHTML = contacts.length ? contacts.map(contact => `<details class="contact"><summary><strong>${escapeHTML(contact.phone)}</strong><span>${escapeHTML(new Date(contact.lastSeen).toLocaleString('pt-BR'))}</span></summary><div class="contact-messages">${contact.messages.map(message => `<p><strong>${message.direction === 'ara' ? 'ARA' : 'Cliente'}:</strong> ${escapeHTML(message.text)}</p>`).join('')}</div></details>`).join('') : '<p class="muted">Ainda não há contatos deste negócio.</p>';
+    list.innerHTML = contacts.length ? contacts.map(contact => `<details class="contact"><summary><strong>${escapeHTML(contact.phone)}</strong><span>${escapeHTML(new Date(contact.lastSeen).toLocaleString('pt-BR'))}</span></summary><div class="contact-messages">${contact.messages.map(message => `<p><strong>${message.direction === 'ara' ? 'A-HA.' : 'Cliente'}:</strong> ${escapeHTML(message.text)}</p>`).join('')}</div></details>`).join('') : '<p class="muted">Ainda não há contatos deste negócio.</p>';
   } catch (error) { list.textContent = error.message; }
 }
 document.querySelector('#refresh-contacts').addEventListener('click', loadContacts);

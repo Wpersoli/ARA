@@ -1,0 +1,11 @@
+/* Original supplied artwork is preserved without resampling or distortion. */
+.site-header .logo,.site-footer .logo{letter-spacing:-.045em;white-space:nowrap}
+.site-header .logo img,.site-footer .logo img,.ara-assistant-head img{object-fit:contain;background:#fff;border-radius:9px}
+.site-header .logo img{width:40px;height:40px}
+.banner-brand img{background:#fff;border-radius:12px;object-fit:contain;aspect-ratio:1}
+.banner-brand strong{font-style:normal;letter-spacing:-.04em}
+.aha-signature{padding-top:28px;padding-bottom:8px}
+.aha-signature img{display:block;width:min(360px,100%);height:auto;background:#fff;border-radius:12px}
+.registration .aha-registration-logo{display:block;width:min(290px,100%);height:auto;margin:20px 0;mix-blend-mode:multiply}
+.brand{white-space:nowrap}
+@media(max-width:760px){.site-header .logo{font-size:24px;gap:6px}.site-header .logo img{width:32px;height:32px}.aha-signature img{width:min(290px,100%)}.banner-brand strong{font-size:32px}}

@@ -2,7 +2,7 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'ara-login-dialog';
   dialog.innerHTML = `<button type="button" class="dialog-close" aria-label="Fechar">×</button>
-    <div class="dialog-kicker">ARA · ÁREA DO CLIENTE</div>
+    <div class="dialog-kicker">A-HA. · ÁREA DO CLIENTE</div>
     <h2>Bem-vindo de volta</h2><p>Acesse seu painel com segurança.</p>
     <form class="dialog-form">
       <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
