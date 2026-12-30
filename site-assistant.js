@@ -22,6 +22,27 @@
   const form = widget.querySelector('form');
   const input = widget.querySelector('input');
   const typing = widget.querySelector('.ara-assistant-typing');
+  const backToTop = document.createElement('button');
+  backToTop.type = 'button';
+  backToTop.className = 'ara-assistant-top';
+  backToTop.setAttribute('aria-label', 'Voltar ao topo da página');
+  backToTop.title = 'Voltar ao topo';
+  backToTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  widget.prepend(backToTop);
+  function updateBackToTop() {
+    const visible = window.scrollY > 180 && panel.hidden;
+    backToTop.classList.toggle('is-visible', visible);
+    backToTop.inert = !visible;
+    backToTop.setAttribute('aria-hidden', String(!visible));
+  }
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+  window.addEventListener('pageshow', updateBackToTop);
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const homeLink = document.querySelector('.site-header .logo');
+    if (homeLink) homeLink.focus({ preventScroll: true });
+  });
+  updateBackToTop();
   let context = {}; let busy = false;
   function addMessage(text, from, links = []) {
     const message = document.createElement('div');
@@ -36,6 +57,7 @@
   }
   function setOpen(open) {
     panel.hidden = !open; launcher.setAttribute('aria-expanded', String(open)); widget.classList.toggle('is-open', open);
+    updateBackToTop();
     if (open) input.focus({ preventScroll: true }); else launcher.focus({ preventScroll: true });
   }
   launcher.addEventListener('click', () => setOpen(panel.hidden));
