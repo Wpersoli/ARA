@@ -38,7 +38,10 @@
 .banner-slide-1 .banner-shade{background:linear-gradient(90deg,#00101bc4,transparent 62%)}
 @media(max-width:760px){.banner-slide-1{background:#00101b}.banner-slide-1 .aha-first-art{height:43%}.banner-slide-1 .aha-first-art .banner-art{height:100%;object-fit:contain;object-position:center top}.banner-slide-1 .banner-shade{background:linear-gradient(to bottom,transparent 34%,#00101b 43%)}.banner-slide-1 .ara-banner-glow{display:none}}
 /* Soft mist-like dissolve; artwork proportions and layout stay fixed. */
-.banner-hero .banner-slide{transition:opacity 1.5s ease-in-out,visibility 1.5s;}
-.banner-hero .banner-slide .banner-art{filter:blur(12px);transition:filter 1.5s ease-in-out;}
-.banner-hero .banner-slide.is-active .banner-art{filter:blur(0);}
+.banner-hero .banner-slide{transition:opacity 5s ease-in-out,visibility 5s;}
+.banner-hero .banner-slide .banner-art{filter:blur(18px) brightness(.45);transition:filter 5s ease-in-out;}
+.banner-hero .banner-slide.is-active .banner-art{filter:blur(0) brightness(1);}
 @media(prefers-reduced-motion:reduce){.banner-hero .banner-slide,.banner-hero .banner-slide .banner-art{transition:none}.banner-hero .banner-slide .banner-art{filter:none}}
+
+.hero-dark-mist{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 25% 60%,#010608ed,transparent 75%),radial-gradient(ellipse at 75% 30%,#030b10ed,transparent 75%),#01070bc4;backdrop-filter:blur(12px)}
+@media(prefers-reduced-motion:reduce){.hero-dark-mist{display:none}}

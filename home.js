@@ -6,6 +6,11 @@ const revealItems = document.querySelectorAll('.reveal');
   const slides = [...carousel.querySelectorAll('.hero-slide')];
   const selectors = [...carousel.querySelectorAll('[data-hero-slide]')];
   const pauseButton = carousel.querySelector('[data-hero-pause]');
+  const mist = document.createElement('div');
+  mist.className = 'hero-dark-mist';
+  mist.setAttribute('aria-hidden', 'true');
+  carousel.append(mist);
+  let mistAnimation;
   let current = 0;
   let timer;
   let paused = false;
@@ -21,7 +26,17 @@ const revealItems = document.querySelectorAll('.reveal');
     }
   };
   const show = index => {
-    current = (index + slides.length) % slides.length;
+    const next = (index + slides.length) % slides.length;
+    if (next !== current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mistAnimation?.cancel();
+      mistAnimation = mist.animate([
+        { opacity: 0, offset: 0 },
+        { opacity: .82, offset: .45 },
+        { opacity: .82, offset: .55 },
+        { opacity: 0, offset: 1 }
+      ], { duration: 5000, easing: 'ease-in-out' });
+    }
+    current = next;
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === current);
       slide.setAttribute('aria-hidden', String(i !== current));
