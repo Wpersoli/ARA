@@ -150,3 +150,33 @@ main .landing-pillars{background:var(--landing-paper)}
  .segment-caption p{grid-column:auto}
 }
 @media(max-width:360px){.landing-segments .landing-grid.four{grid-template-columns:1fr}}
+
+/* White gradient across the homepage surface. */
+body.home-page{
+ --landing-paper:#fff;
+ background:linear-gradient(155deg,#fff 0%,#f4faf6 32%,#fff 65%,#edf8f1 100%);
+ background-attachment:fixed;
+}
+.home-page main .landing-section,
+.home-page main .landing-segments,
+.home-page main .landing-pillars,
+.home-page main .plans-section,
+.home-page main .faq-section{background:transparent}
+.home-page .site-header{
+ background:linear-gradient(115deg,#fff 0%,#f2faf4 100%);
+ border-bottom-color:#dce8e0;
+}
+.home-page .site-header .site-nav{background:transparent}
+.home-page .landing-card,
+.home-page .landing-step,
+.home-page .plans-section .plan-card{
+ background:linear-gradient(145deg,#fff,#f7fcf8);
+}
+.home-page .landing-segments .landing-card{background:linear-gradient(145deg,#fff,#f6fbf7)}
+.home-page .landing-pillars .pillars-wrap{background:linear-gradient(120deg,#f0faf2,#e0f3e5)}
+.home-page .pillar-grid .landing-card{background:transparent}
+.home-page .pillar-grid .landing-icon{background:#fff}
+.home-page .site-footer{background:linear-gradient(115deg,#10202c,#173b2b)}
+@media(max-width:1100px){
+ .home-page .site-header .site-nav.open{background:linear-gradient(115deg,#fff,#f2faf4)}
+}
