@@ -43,30 +43,49 @@
     if (homeLink) homeLink.focus({ preventScroll: true });
   });
   updateBackToTop();
-  let context = {}; let busy = false;
-  function addMessage(text, from, links = []) {
+  const historyKey = 'ara-assistant-history';
+  let context = {}; let busy = false; let messages = [];
+  function saveHistory() {
+    try { sessionStorage.setItem(historyKey, JSON.stringify({ messages, context, draft: input.value })); } catch { /* Keep the in-memory conversation if browser storage is unavailable. */ }
+  }
+  function addMessage(text, from, links = [], remember = true) {
     const message = document.createElement('div');
     message.className = 'ara-assistant-message ' + from;
     const label = document.createElement('strong'); label.textContent = from === 'user' ? 'Você' : 'ARA';
     const paragraph = document.createElement('p'); paragraph.textContent = text;
     message.append(label, paragraph);
-    links.forEach(([title, href]) => { const link = document.createElement('a'); link.textContent = title + ' ↗'; link.href = href; message.append(link); });
+    links.forEach(([title, href]) => { if (!/^\/(?!\/)|^mailto:contato\.ara@outlook\.com$/.test(href)) return; const link = document.createElement('a'); link.textContent = title + ' ↗'; link.href = href; message.append(link); });
     log.append(message);
-    while (log.children.length > 40) log.firstElementChild.remove();
+    if (remember) { messages.push({ text, from, links }); saveHistory(); }
     log.scrollTop = log.scrollHeight;
   }
-  function setOpen(open) {
+  function setOpen(open, restoreFocus = true) {
     panel.hidden = !open; launcher.setAttribute('aria-expanded', String(open)); widget.classList.toggle('is-open', open);
     updateBackToTop();
-    if (open) input.focus({ preventScroll: true }); else launcher.focus({ preventScroll: true });
+    if (open) { input.focus({ preventScroll: true }); log.scrollTop = log.scrollHeight; }
+    else if (restoreFocus) launcher.focus({ preventScroll: true });
   }
+  document.addEventListener('pointerdown', event => {
+    if (!panel.hidden && !widget.contains(event.target)) setOpen(false, false);
+  });
+  input.addEventListener('input', saveHistory);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    try {
+      if (!sessionStorage.getItem(historyKey)) {
+        messages = []; context = {}; input.value = ''; log.replaceChildren();
+        setOpen(false, false);
+        addMessage('Olá! Sua conversa anterior foi encerrada. Como posso ajudar?', 'bot');
+      }
+    } catch {}
+  });
   launcher.addEventListener('click', () => setOpen(panel.hidden));
   widget.querySelector('.ara-assistant-close').addEventListener('click', () => setOpen(false));
   widget.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { event.stopPropagation(); setOpen(false); } });
   async function send(question) {
     if (busy || !question.trim()) return;
     busy = true; form.querySelector('button').disabled = true;
-    addMessage(question.trim(), 'user'); input.value = ''; typing.hidden = false;
+    input.value = ''; addMessage(question.trim(), 'user'); typing.hidden = false;
     try {
       await new Promise(resolve => setTimeout(resolve, 450));
       const answer = window.araSiteAssistant.reply(question, context);
@@ -77,5 +96,18 @@
   }
   form.addEventListener('submit', event => { event.preventDefault(); send(input.value); });
   widget.querySelectorAll('.ara-assistant-suggestions button').forEach(button => button.addEventListener('click', () => send(button.textContent)));
-  addMessage('Olá! Sou o assistente do ARA. Posso ajudar com planos, cadastro e atendimento automático no WhatsApp. O que você gostaria de saber?', 'bot');
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(historyKey) || 'null');
+    if (saved && Array.isArray(saved.messages)) {
+      messages = saved.messages.filter(item => item && typeof item.text === 'string' && ['user','bot'].includes(item.from) && Array.isArray(item.links));
+      context = saved.context && typeof saved.context === 'object' ? saved.context : {};
+      input.value = typeof saved.draft === 'string' ? saved.draft.slice(0, 1200) : '';
+      messages.forEach(item => addMessage(item.text, item.from, item.links, false));
+      if (messages.at(-1)?.from === 'user') {
+        const answer = window.araSiteAssistant.reply(messages.at(-1).text, context);
+        context = { topic: answer.topic }; addMessage(answer.text, 'bot', answer.links);
+      }
+    }
+  } catch { messages = []; log.replaceChildren(); }
+  if (!messages.length) addMessage('Olá! Sou o assistente do ARA. Posso ajudar com planos, cadastro e atendimento automático no WhatsApp. O que você gostaria de saber?', 'bot');
 })();

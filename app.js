@@ -253,7 +253,7 @@ document.querySelector('#try').addEventListener('click', async () => {
   try { answer.textContent = (await api('/api/preview', 'POST', { question })).reply; }
   catch (error) { answer.textContent = error.message; }
 });
-document.querySelector('#logout').addEventListener('click', async () => { await api('/api/logout', 'POST'); location.reload(); });
+document.querySelector('#logout').addEventListener('click', async () => { await api('/api/logout', 'POST'); try { sessionStorage.removeItem('ara-assistant-history'); } catch {} location.reload(); });
 api('/api/me').then(showAccount).catch(() => {});
 if (googleToken) {
   api('/api/google', 'POST', { accessToken: googleToken }).then(result => {

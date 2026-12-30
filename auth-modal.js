@@ -94,6 +94,7 @@
           try {
             const response = await fetch('/api/logout', { method:'POST', credentials:'same-origin' });
             if (!response.ok && response.status !== 401) throw new Error();
+            try { sessionStorage.removeItem('ara-assistant-history'); } catch {}
             location.replace('/');
           } catch {
             button.disabled = false;
