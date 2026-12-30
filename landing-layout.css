@@ -1,0 +1,47 @@
+/* Homepage layout. Hero, navigation effects and floating controls remain independent. */
+:root{--landing-ink:#10202c;--landing-green:#00a844;--landing-paper:#fcf5eb}
+body{background:var(--landing-paper)}
+main .landing-section{padding:clamp(34px,5vw,76px) 0;background:var(--landing-paper);color:var(--landing-ink)}
+.landing-heading{text-align:center;margin:0 auto clamp(20px,2.7vw,38px);max-width:850px}
+.landing-tag{display:inline-block;border:1px solid #00a844;border-radius:100px;padding:4px 12px;color:#076b37;font-size:11px;font-weight:700;letter-spacing:.075em;line-height:1.2}
+.landing-heading h2,.landing-pillars h2,.final-cta h2{font-family:Arial,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:1.1;color:var(--landing-ink);font-size:clamp(26px,3.15vw,46px);margin:12px 0 0}
+.landing-grid{display:grid;gap:16px}.landing-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.landing-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.landing-card,.landing-step{display:flex;align-items:flex-start;gap:15px;padding:20px;border:1px solid #cbd2cb;border-radius:15px;background:#ffffff50;min-width:0}
+.landing-icon{width:40px;height:40px;flex:none;color:#079a44}
+.landing-card h3,.landing-step h3{font-size:17px;font-weight:750;letter-spacing:-.025em;line-height:1.2;margin:0 0 6px;color:var(--landing-ink)}
+.landing-card p,.landing-step p,.landing-pillars p{font-size:14px;line-height:1.45;margin:0;color:#38464c}
+main .landing-segments{background:#e2f3df}
+.landing-segments .landing-card{background:transparent;border:0;border-radius:0;padding:5px 14px;border-right:1px solid #a9c8aa}
+.landing-segments .landing-card:last-child{border-right:0}
+.landing-step b{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#c8f4c3;color:#08753b;font-size:17px}
+.landing-practice{padding:clamp(26px,4vw,64px) 0;background:radial-gradient(ellipse at 23% 65%,#075540 0,transparent 36%),#071824;color:#fff;overflow:hidden}
+.landing-practice .feature-layout{gap:6%;grid-template-columns:1fr 1fr}
+.landing-practice .feature-copy h2{font-size:clamp(32px,4vw,58px);font-weight:800;letter-spacing:-.05em;margin:15px 0;color:#fff}
+.landing-practice .feature-copy h2 em{color:#19e563;font-style:normal;font-weight:800}
+.landing-practice .feature-copy p{color:#e3ecec;font-size:clamp(15px,1.4vw,20px);line-height:1.5;margin:0 0 22px}
+.landing-practice .landing-tag{color:#64f29b;border-color:#25d366}
+.landing-practice .text-link{color:#5af38d;border-color:#25d366;font-weight:700;font-size:14px}
+main .landing-pillars{background:#e2f3df}
+.pillars-wrap{display:grid;grid-template-columns:.85fr 2fr;gap:30px;align-items:center}
+.landing-pillars h2{font-size:clamp(25px,3vw,42px);margin:0 0 10px}
+.pillar-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pillar-grid .landing-card{border:0;background:transparent;padding:6px}
+.pillar-grid .landing-icon{background:#fcf5eb;border-radius:12px;padding:7px;width:44px;height:44px}
+.final-cta{background:#20df60;border-radius:15px;margin:22px auto;width:min(1200px,calc(100% - 64px));padding:18px 25px}
+.final-cta .container{width:100%}.final-cta h2{font-size:clamp(23px,2.6vw,38px);margin:0}
+.final-cta .button{background:#10202c;color:white;border-color:#10202c}
+.plans-section .plan-grid{max-width:920px;margin:auto;gap:18px}
+.plans-section .plan-card{background:#fff9f0;border:1px solid #b8c1bb;border-radius:16px;min-height:0;padding:22px}
+.plans-section .plan-card h3{font-size:25px;font-weight:800;margin:0 0 4px}
+.plans-section .plan-card>p{min-height:0;margin:0 0 12px}
+.plans-section .plan-highlight strong{font:700 13px Arial,sans-serif;background:#d4f7bf;color:#16492b;padding:6px 10px;border-radius:30px;letter-spacing:0}
+.plans-section .plan-card ul{margin:10px 0 16px}.plans-section .plan-card li{margin:7px 0}
+.plans-section .plan-card .button{justify-content:center;background:#00c853;border:0;font-weight:700;min-height:42px;padding:10px}
+.plans-section .plans-footnote{text-align:center;max-width:920px;margin:14px auto 0}
+main .faq-section{padding-top:24px}.faq-section .faq-list{max-width:920px;margin:auto}
+.faq-section .faq-list details{border:1px solid #cbd2cb;border-radius:12px;margin:8px 0;padding:0 16px}
+.faq-section .faq-list summary{padding:12px 0;font-weight:700}
+.faq-section .faq-list p{margin:0 0 14px}
+@media(max-width:900px){.site-header .site-nav{gap:14px;font-size:12px}.site-header .nav-wrap{gap:14px}.landing-grid.four{grid-template-columns:repeat(2,1fr)}.landing-segments .landing-card:nth-child(2){border-right:0}}
+@media(max-width:760px){main .landing-section{padding:34px 0}.landing-grid.three,.landing-grid.four,.pillars-wrap,.pillar-grid,.landing-practice .feature-layout{grid-template-columns:1fr}.landing-grid{gap:10px}.landing-card,.landing-step{padding:15px}.landing-segments .landing-card{border-right:0;border-bottom:1px solid #a9c8aa;padding:12px 0}.landing-practice .feature-copy{order:0}.landing-practice .feature-layout{gap:24px}.final-cta{width:calc(100% - 36px);padding:18px}.final-cta .final-layout{display:flex;align-items:flex-start;flex-direction:column;gap:12px}.final-layout .button{margin:0}.site-header .site-nav.open{top:68px}.landing-heading{margin-bottom:18px}}
+@media(max-width:420px){.final-cta{width:calc(100% - 28px)}}
