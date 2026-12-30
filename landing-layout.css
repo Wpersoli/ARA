@@ -116,3 +116,37 @@ main .faq-section{padding-top:0}
   .site-header .nav-cta,.site-header .nav-login{padding:8px}
   .site-header .menu-toggle{font-size:22px}
 }
+
+/* Reference cards: photographs, compact captions and consistent spacing. */
+main .landing-segments{background:var(--landing-paper)}
+.landing-segments .landing-card{
+ display:flex;flex-direction:column;gap:0;height:100%;padding:9px;
+ border:1px solid #c8cfc7;border-radius:14px;background:#fff9f0;overflow:hidden
+}
+.segment-photo{display:block;width:100%;height:auto;aspect-ratio:2.15;object-fit:cover;border-radius:9px}
+.segment-caption{padding:10px 5px 5px;display:grid;grid-template-columns:24px 1fr;column-gap:8px;row-gap:4px;align-items:center}
+.segment-caption>.landing-icon{width:23px;height:23px}
+.segment-caption>div{display:contents}
+.segment-caption h3{font-size:clamp(14px,1.3vw,19px);margin:0;font-weight:800}
+.segment-caption p{grid-column:1/-1;font-size:clamp(13px,1.12vw,16px);line-height:1.45;padding:3px 0}
+.landing-steps .landing-step{align-items:center;background:transparent;border-color:#c8cfc7}
+.landing-steps .landing-step b{width:46px;height:46px;font-size:19px}
+.landing-pillars .pillars-wrap{border-radius:16px;background:#e2f3df}
+main .landing-pillars{background:var(--landing-paper)}
+.landing-pillars .pillars-wrap{padding:clamp(18px,2.3vw,34px)}
+.landing-pillars .pillars-wrap>div:first-child{border-right:1px solid #a7c6ac;padding-right:var(--home-gap)}
+.plans-section .plan-card .button{width:100%}
+@media(min-width:761px){
+ .landing-segments .landing-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:980px){
+ .landing-segments .landing-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .landing-segments .landing-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .landing-pillars .pillars-wrap>div:first-child{border-right:0;border-bottom:1px solid #a7c6ac;padding:0 0 14px}
+ .segment-caption{grid-template-columns:1fr;padding:8px 3px 2px}
+ .segment-caption>.landing-icon{display:none}
+ .segment-caption p{grid-column:auto}
+}
+@media(max-width:360px){.landing-segments .landing-grid.four{grid-template-columns:1fr}}
