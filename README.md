@@ -30,7 +30,7 @@ A instalação inicial parte de `schema.sql` e dos arquivos de evolução existe
 
 - `20261231092350`–`20261231092440`: histórico de sessões Lite por negócio/telefone, `search_path` das funções `SECURITY DEFINER`, default privileges do owner `postgres` e índices.
 - `20261231092949`–`20261231093136`: Supabase Vault para credenciais Meta, remoção das colunas públicas em texto simples e RLS na tabela privada de referências.
-- `20261231093534`–`20261231095429`: filas pgmq, inbox deduplicada, autenticação do worker, cron, ACK/DLQ atômicos, sessão Lite ativa por telefone, backoff exponencial, retenção, checkpoints idempotentes e trava de tentativa única para respostas externas.
+- `20261231093534`–`20261231095624`: filas pgmq, inbox deduplicada, autenticação do worker, cron, ACK/DLQ atômicos, sessão Lite ativa por telefone, backoff exponencial, retenção, checkpoints idempotentes e trava de tentativa única para respostas externas.
 
 A tabela `ara_chat_active_sessions` representa o único negócio Lite ativo por telefone no número central. O comando `INICIAR CODIGO` troca explicitamente o destino ativo; o histórico segue particionado por `(code, phone)`.
 
