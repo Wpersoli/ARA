@@ -22,7 +22,7 @@ A fila usa redelivery at-least-once, mas cada resposta externa tem uma trava de 
 
 Requer Node.js 24 ou superior. Copie `.env.example` para `.env` e execute `node --env-file=.env server.js`. O servidor local usa arquivos e tem recursos antigos; ele não reproduz integralmente o cadastro, autenticação e rotas da função de produção. Use `edge-api.js` para verificar comportamentos de produção.
 
-`npm run build` cria `dist/`. `npm test` verifica o servidor local e exercita o roteador de produção sem acessar contas reais, incluindo validação HTTP, HMAC, enqueue, worker, deduplicação, retry, DLQ, Vault e roteamento Lite. O envio real Meta/Brevo, o fluxo Google e a aceitação ambígua da Meta ainda exigem testes adicionais.
+O workflow `.github/workflows/ci.yml` está configurado para Node.js 24 e executa sintaxe, testes e build em push/PR; a primeira execução ainda não foi confirmada pelo conector. `npm run build` cria `dist/`. `npm test` verifica o servidor local e exercita o roteador de produção sem acessar contas reais, incluindo validação HTTP, HMAC, enqueue, worker, deduplicação, retry, DLQ, Vault e roteamento Lite. O envio real Meta/Brevo, o fluxo Google e a aceitação ambígua da Meta ainda exigem testes adicionais.
 
 ## Banco de dados e migrations
 
