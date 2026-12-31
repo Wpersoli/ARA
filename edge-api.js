@@ -238,7 +238,7 @@ async function api(req, path) {
     const { error } = await supabase.from('ara_pending_signup').insert({ id:challenge,email,document:fiscal.document,code_hash:sha(challenge+verification),expires_at:new Date(Date.now()+600000).toISOString(),payload:{code,salt,hash:await hashPassword(password,salt),business,fiscal,legalName:fiscal.legalName,phone} });
     if (error?.code === '23505') return json({ error:'E-mail ou documento já possui cadastro ou confirmação pendente.' },409);
     if (error) throw error;
-    const sent = await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':apiKey,'content-type':'application/json'},body:JSON.stringify({sender:{name:'ARA',email:sender},to:[{email}],subject:'Confirme seu cadastro ARA',textContent:'Seu código de cadastro é '+verification+'. Expira em 10 minutos.'})});
+    const sent = await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':apiKey,'content-type':'application/json'},body:JSON.stringify({sender:{name:'A-HA.',email:sender},to:[{email}],subject:'Confirme seu cadastro A-HA.',textContent:'Seu código de cadastro é '+verification+'. Expira em 10 minutos.'})});
     if (!sent.ok) {
       await supabase.from('ara_pending_signup').delete().eq('id',challenge);
       return json({error:'Não foi possível enviar o código.'},503);
@@ -269,7 +269,7 @@ async function api(req, path) {
     const code = String(parseInt(randomBytes(4).toString('hex'),16) % 1000000).padStart(6,'0');
     const { error } = await supabase.from('ara_login_challenges').insert({ id:challenge, email, code_hash:sha(challenge + code), expires_at:new Date(Date.now()+600000).toISOString() });
     if (error) throw error;
-    const sent = await fetch('https://api.brevo.com/v3/smtp/email', { method:'POST', headers:{ 'api-key':apiKey, 'content-type':'application/json' }, body:JSON.stringify({ sender:{name:'ARA',email:sender}, to:[{email}], subject:'Código de acesso ARA', textContent:'Seu código de acesso é ' + code + '. Expira em 10 minutos. Se não solicitou, ignore.' }) });
+    const sent = await fetch('https://api.brevo.com/v3/smtp/email', { method:'POST', headers:{ 'api-key':apiKey, 'content-type':'application/json' }, body:JSON.stringify({ sender:{name:'A-HA.',email:sender}, to:[{email}], subject:'Código de acesso A-HA.', textContent:'Seu código de acesso é ' + code + '. Expira em 10 minutos. Se não solicitou, ignore.' }) });
     if (!sent.ok) {
       await supabase.from('ara_login_challenges').delete().eq('id',challenge);
       return json({ error:'Não foi possível enviar o código. Tente novamente mais tarde.' },503);
@@ -315,7 +315,7 @@ async function api(req, path) {
     const id = randomBytes(32).toString('hex'), code = String(parseInt(randomBytes(4).toString('hex'),16)%1000000).padStart(6,'0');
     const {error} = await supabase.from('ara_email_changes').insert({id,business_code:selected.code,new_email:email,code_hash:sha(id+code),expires_at:new Date(Date.now()+600000).toISOString()});
     if (error) throw error;
-    const sent = await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':key,'content-type':'application/json'},body:JSON.stringify({sender:{name:'ARA',email:sender},to:[{email}],subject:'Alteração de e-mail ARA',textContent:'Código de confirmação: '+code})});
+    const sent = await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':key,'content-type':'application/json'},body:JSON.stringify({sender:{name:'A-HA.',email:sender},to:[{email}],subject:'Alteração de e-mail A-HA.',textContent:'Código de confirmação: '+code})});
     if (!sent.ok) { await supabase.from('ara_email_changes').delete().eq('id',id); return json({error:'Falha no envio.'},503); }
     return json({challenge:id});
   }
