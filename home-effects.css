@@ -231,3 +231,29 @@
     animation-duration:32s !important;
   }
 }
+
+/* A faixa recorta o movimento sem criar uma área de rolagem horizontal. */
+.home-page .ticker,
+.home-page .ticker .marquee-viewport {
+  overflow:hidden;
+  overflow:clip;
+}
+.home-page .ticker .marquee-sequence > span {
+  display:inline-block;
+  transform:scale(1);
+  transform-origin:center;
+  transition:transform .55s ease, color .4s ease, text-shadow .4s ease;
+}
+@media(hover:hover) and (pointer:fine) {
+  .home-page .ticker:has(.marquee-sequence > span:hover) .marquee-motion {
+    animation-play-state:paused;
+  }
+  .home-page .ticker .marquee-sequence > span:hover {
+    color:#71ff9d;
+    text-shadow:0 0 7px #25d366, 0 0 16px #25d366a0;
+    transform:scale(1.08);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .home-page .ticker .marquee-sequence > span { transition:none; }
+}
