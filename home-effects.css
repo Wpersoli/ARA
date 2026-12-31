@@ -208,3 +208,26 @@
   .home-page .marquee-motion { animation:none; will-change:auto; }
   .home-page .marquee-sequence[aria-hidden=true] { display:none; }
 }
+
+/* Movimento do letreiro, independente das animações do restante da página. */
+.home-page .ticker .marquee-motion {
+  animation:aha-ticker-travel 16s linear infinite;
+  animation-duration:16s !important;
+  animation-iteration-count:infinite !important;
+  animation-timing-function:linear;
+  animation-play-state:running;
+}
+@keyframes aha-ticker-travel {
+  0% { transform:translate3d(0,0,0); }
+  100% { transform:translate3d(-50%,0,0); }
+}
+.home-page .ticker.is-paused .marquee-motion {
+  animation-play-state:paused;
+}
+/* A pausa manual continua disponível para quem preferir a faixa estática. */
+@media(prefers-reduced-motion:reduce) {
+  .home-page .ticker .marquee-motion {
+    animation-name:aha-ticker-travel;
+    animation-duration:32s !important;
+  }
+}
