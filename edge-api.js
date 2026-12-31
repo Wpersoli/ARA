@@ -156,7 +156,7 @@ async function send(to, text, b, platform) {
     if (!response.ok) throw new Error(`Meta respondeu ${response.status}: ${(await response.text()).slice(0,200)}`);
     return true;
   } catch (error) {
-    if (reservation) await supabase.from('ara_lite_sends').delete().eq('id',reservation);
+    // Keep reservation on transport errors: Meta may have accepted before the connection failed.
     throw error;
   }
 }
@@ -166,6 +166,39 @@ function validSignature(raw, signature, secret) {
   const received = Buffer.from(signature.slice(7), 'hex');
   return expected.length === received.length && timingSafeEqual(expected, received);
 }
+class AmbiguousDeliveryError extends Error {
+  constructor(message) { super(message); this.name = 'AmbiguousDeliveryError'; }
+}
+async function recordWebhookInbound(messageId, code, phone, text) {
+  const { error } = await supabase.rpc('ara_worker_record_inbound', {
+    p_message_id: messageId, p_code: code, p_phone: phone, p_text: text
+  });
+  if (error) throw error;
+}
+async function deliverWebhookReply(messageId, code, phone, reply, business, platform) {
+  const token = business.plan === 'business' ? business.meta_access_token : platform.meta_access_token;
+  const phoneId = business.plan === 'business' ? business.meta_phone_number_id : platform.meta_phone_number_id;
+  if (!token || !phoneId) return false;
+
+  const { data: state, error: beginError } = await supabase.rpc('ara_worker_begin_reply', { p_message_id: messageId });
+  if (beginError) throw beginError;
+  if (state === 'sent') return true;
+  if (state === 'unknown') throw new AmbiguousDeliveryError('Meta delivery outcome is ambiguous; automatic resend suppressed');
+  if (state !== 'started') throw new Error('Could not reserve webhook reply attempt');
+
+  const sent = await send(phone, reply, business, platform);
+  if (!sent) {
+    const { error: releaseError } = await supabase.rpc('ara_worker_release_reply', { p_message_id: messageId });
+    if (releaseError) throw releaseError;
+    return false;
+  }
+  const { error: recordError } = await supabase.rpc('ara_worker_record_reply', {
+    p_message_id: messageId, p_code: code, p_phone: phone, p_text: reply
+  });
+  if (recordError) throw recordError;
+  return true;
+}
+
 async function processWebhookMessage(envelope) {
   const message = envelope.message;
   const messageId = String(envelope.message_id);
@@ -174,18 +207,17 @@ async function processWebhookMessage(envelope) {
   if (seen) return 'duplicate';
 
   const platform = await settings();
-  if (String(envelope.phone_number_id) !== String(envelope.code ? (await one('ara_businesses','code',envelope.code))?.meta_phone_number_id : platform.meta_phone_number_id)) {
-    throw new Error('Webhook phone number mapping mismatch');
-  }
   const own = envelope.code ? await one('ara_businesses','code',envelope.code) : null;
+  const expectedPhoneId = envelope.code ? own?.meta_phone_number_id : platform.meta_phone_number_id;
+  if (String(envelope.phone_number_id) !== String(expectedPhoneId)) throw new Error('Webhook phone number mapping mismatch');
   if (envelope.code && own?.plan !== 'business') throw new Error('Business webhook target is no longer active');
   const text = String(message.text?.body || '').trim();
   if (!text || !message.from) return 'ignored';
 
   if (own) {
-    await record(own.code, message.from, 'cliente', text);
+    await recordWebhookInbound(messageId, own.code, message.from, text);
     const reply = /^(oi|ola|olá|bom dia|boa tarde|boa noite)[!. ]*$/i.test(text) ? (own.greeting || ('Olá! Você está falando com ' + own.business + '. Como posso ajudar?')) : generateReply(text.slice(0,2000), own);
-    if (await send(message.from, reply, own, platform)) await recordSent(own.code, message.from, reply);
+    await deliverWebhookReply(messageId, own.code, message.from, reply, own, platform);
   } else {
     const startCode = /^(?:INICIAR\s+)?([A-F0-9]{8})$/i.exec(text)?.[1]?.toUpperCase();
     if (startCode) {
@@ -196,9 +228,9 @@ async function processWebhookMessage(envelope) {
         if (historyError) throw historyError;
         const { error: activeError } = await supabase.from('ara_chat_active_sessions').upsert({ phone: message.from, code: startCode, last_at: now }, { onConflict: 'phone' });
         if (activeError) throw activeError;
-        await record(startCode, message.from, 'cliente', text);
+        await recordWebhookInbound(messageId, startCode, message.from, text);
         const greeting = selected.greeting || ('Olá! Você está falando com ' + selected.business + '. Como posso ajudar?');
-        if (await send(message.from, greeting, selected, platform)) await recordSent(startCode, message.from, greeting);
+        await deliverWebhookReply(messageId, startCode, message.from, greeting, selected, platform);
       }
     } else {
       const { data: active, error: activeError } = await supabase.from('ara_chat_active_sessions').select('code,last_at').eq('phone', message.from).maybeSingle();
@@ -211,9 +243,9 @@ async function processWebhookMessage(envelope) {
           if (updateError) throw updateError;
           const { error: historyError } = await supabase.from('ara_chat_sessions').update({ last_at: now }).eq('code', selected.code).eq('phone', message.from);
           if (historyError) throw historyError;
-          await record(selected.code, message.from, 'cliente', text);
+          await recordWebhookInbound(messageId, selected.code, message.from, text);
           const reply = generateReply(text.slice(0,2000), selected);
-          if (await send(message.from, reply, selected, platform)) await recordSent(selected.code, message.from, reply);
+          await deliverWebhookReply(messageId, selected.code, message.from, reply, selected, platform);
         }
       }
     }
@@ -240,7 +272,7 @@ async function runWebhookWorker(req) {
       if (ackError || !archived) throw ackError || new Error('Queue acknowledgement failed');
       if (outcome === 'duplicate') duplicates++; else processed++;
     } catch (error) {
-      if (Number(job.read_ct) >= 5) {
+      if (error instanceof AmbiguousDeliveryError || Number(job.read_ct) >= 5) {
         const { error: dlqError } = await supabase.rpc('ara_worker_dead_letter', { p_msg_id: job.msg_id, p_reason: String(error?.message || 'processing failed').slice(0,500) });
         if (dlqError) { console.error('ARA webhook DLQ failure:', dlqError.message); retried++; }
         else deadLettered++;
