@@ -12,7 +12,7 @@ O acesso por e-mail usa senha e código enviado por e-mail. A recuperação de s
 
 Requer Node.js 24. Copie `.env.example` para `.env` e execute `node --env-file=.env server.js`. O servidor local usa arquivos e tem recursos antigos. Ele não reproduz integralmente o cadastro, autenticação e rotas da função de produção. Use a função `edge-api.js` para verificar comportamentos de produção.
 
-`npm run build` cria `dist/` apenas com as imagens referenciadas nos arquivos públicos. `npm test` verifica o servidor local e exercita o roteador da função de produção sem acessar contas reais. O fluxo Google e as falhas de reentrega do webhook ainda precisam de testes automatizados.
+`npm run build` cria `dist/` apenas com as imagens referenciadas nos arquivos públicos. `npm test` verifica o servidor local e exercita o roteador da função de produção sem acessar contas reais, incluindo falha e reentrega do webhook. O fluxo Google e a aceitação ambígua da Meta após falha de rede ainda precisam de testes adicionais.
 
 ## Banco de dados
 
