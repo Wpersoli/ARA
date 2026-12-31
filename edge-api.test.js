@@ -194,7 +194,7 @@ test('webhook queue has authenticated claim, visibility timeout, retry and dead-
   const inbox = readFileSync(path.join(__dirname, 'supabase/migrations/20261231093645_webhook_inbox_deduplication.sql'), 'utf8');
   const schedule = readFileSync(path.join(__dirname, 'supabase/migrations/20261231093738_hide_worker_secret_from_cron_command.sql'), 'utf8');
   const atomic = readFileSync(path.join(__dirname, 'supabase/migrations/20261231093915_atomic_webhook_ack_and_dead_letter.sql'), 'utf8');
-  const retry = readFileSync(path.join(__dirname, 'supabase/migrations/20261231094000_webhook_retry_backoff_and_retention.sql'), 'utf8');
+  const retry = readFileSync(path.join(__dirname, 'supabase/migrations/20261231095006_webhook_retry_backoff_and_retention.sql'), 'utf8');
   assert.match(source, /supabase\.rpc\('ara_enqueue_webhook'/);
   assert.match(source, /supabase\.rpc\('ara_worker_authorized'/);
   assert.match(source, /supabase\.rpc\('ara_worker_claim'/);
