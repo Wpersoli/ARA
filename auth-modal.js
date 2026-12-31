@@ -9,6 +9,16 @@
       <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
       <label class="show-password"><input type="checkbox"> Mostrar senha</label>
       <button class="dialog-submit" type="submit">Continuar</button>
+      <button class="dialog-back reset-start" type="button">Esqueci minha senha</button>
+    </form><form class="dialog-reset" hidden>
+      <label>E-mail cadastrado<input name="email" type="email" autocomplete="email" required></label>
+      <button class="dialog-submit" type="submit">Enviar código</button>
+      <button class="dialog-back reset-back" type="button">Voltar</button>
+    </form><form class="dialog-reset-code" hidden>
+      <label>Código recebido<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+      <label>Nova senha<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+      <label>Repetir nova senha<input name="repeatPassword" type="password" minlength="10" autocomplete="new-password" required></label>
+      <button class="dialog-submit" type="submit">Redefinir senha</button>
     </form><form class="dialog-code" hidden>
       <label>Código enviado por e-mail<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
       <button class="dialog-submit" type="submit">Confirmar acesso</button>
@@ -18,16 +28,37 @@
   document.body.append(dialog);
   const form = dialog.querySelector('.dialog-form');
   const codeForm = dialog.querySelector('.dialog-code');
+  const resetForm = dialog.querySelector('.dialog-reset');
+  const resetCodeForm = dialog.querySelector('.dialog-reset-code');
   const status = dialog.querySelector('.dialog-status');
   let challenge = '';
+  let resetChallenge = '';
   function reset() {
-    challenge = ''; form.reset(); codeForm.reset();
+    challenge = ''; resetChallenge = ''; form.reset(); codeForm.reset(); resetForm.reset(); resetCodeForm.reset();
     form.elements.password.type = 'password';
-    form.hidden = false; codeForm.hidden = true; status.textContent = '';
+    form.hidden = false; codeForm.hidden = true; resetForm.hidden = true; resetCodeForm.hidden = true; status.textContent = '';
   }
   window.openAraLogin = () => { reset(); dialog.showModal(); };
   dialog.querySelector('.dialog-close').onclick = () => dialog.close();
   dialog.querySelector('.dialog-back').onclick = reset;
+  dialog.querySelector('.reset-start').onclick = () => { resetForm.elements.email.value = form.elements.email.value; form.hidden = true; resetForm.hidden = false; status.textContent = ''; };
+  dialog.querySelector('.reset-back').onclick = reset;
+  resetForm.onsubmit = async event => {
+    event.preventDefault(); status.textContent = 'Verificando e-mail...';
+    try {
+      const result = await request('/api/reset-request',{email:resetForm.elements.email.value});
+      resetChallenge = result.challenge || '';
+      status.textContent = 'Se o e-mail estiver cadastrado, enviamos um código.';
+      if (resetChallenge) { resetForm.hidden = true; resetCodeForm.hidden = false; }
+    } catch (error) { status.textContent = error.message; }
+  };
+  resetCodeForm.onsubmit = async event => {
+    event.preventDefault(); status.textContent = 'Redefinindo senha...';
+    try {
+      await request('/api/reset-confirm',{challenge:resetChallenge,...Object.fromEntries(new FormData(resetCodeForm))});
+      reset(); status.textContent = 'Senha redefinida. Entre com sua nova senha.';
+    } catch (error) { status.textContent = error.message; }
+  };
   dialog.addEventListener('close', reset);
   form.querySelector('[type=checkbox]').onchange = event => { form.elements.password.type = event.target.checked ? 'text' : 'password'; };
   async function request(path, data) {

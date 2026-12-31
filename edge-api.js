@@ -178,6 +178,35 @@ async function webhook(req, path, url) {
   return json({ ok: true });
 }
 async function api(req, path) {
+  if (req.method === 'POST' && path === '/api/reset-request') {
+    const input = await readInput(req);
+    const email = String(input.email || '').trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) return json({error:'Informe um e-mail válido.'},400);
+    const {data:allowed,error:limitError} = await supabase.rpc('ara_auth_allowed',{p_key:sha('reset:' + email),p_limit:3});
+    if (limitError) throw limitError;
+    if (!allowed || !await authAllowed(req)) return json({error:'Aguarde antes de solicitar outro código.'},429);
+    const selected = await one('ara_businesses','email',email);
+    if (selected) {
+      const id = randomBytes(32).toString('hex');
+      const code = String(parseInt(randomBytes(4).toString('hex'),16) % 1000000).padStart(6,'0');
+      const apiKey = Deno.env.get('BREVO_API_KEY'), sender = Deno.env.get('BREVO_SENDER_EMAIL');
+      if (!apiKey || !sender) return json({error:'Envio de e-mail indisponível.'},503);
+      const {error} = await supabase.from('ara_password_resets').insert({id,email,code_hash:sha(id+code),expires_at:new Date(Date.now()+600000).toISOString()});
+      if (error) throw error;
+      const sent = await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':apiKey,'content-type':'application/json'},body:JSON.stringify({sender:{name:'A-HA.',email:sender},to:[{email}],subject:'Redefinição de senha A-HA.',textContent:'Seu código de redefinição é '+code+'. Expira em 10 minutos. Se não solicitou, ignore.'})});
+      if (!sent.ok) { await supabase.from('ara_password_resets').delete().eq('id',id); return json({error:'Não foi possível enviar o código.'},503); }
+      return json({ok:true,challenge:id});
+    }
+    return json({ok:true,challenge:randomBytes(32).toString('hex')});
+  }
+  if (req.method === 'POST' && path === '/api/reset-confirm') {
+    const input = await readInput(req);
+    if (!/^[a-f0-9]{64}$/.test(input.challenge || '') || !/^\d{6}$/.test(input.code || '') || String(input.password || '').length < 10 || input.password !== input.repeatPassword) return json({error:'Confira o código e as senhas.'},400);
+    const salt = randomBytes(16).toString('hex');
+    const {data,error} = await supabase.rpc('ara_finish_password_reset',{p_id:input.challenge,p_hash:sha(input.challenge+input.code),p_salt:salt,p_password_hash:await hashPassword(input.password,salt)});
+    if (error) throw error;
+    return data ? json({ok:true}) : json({error:'Código inválido ou expirado.'},401);
+  }
   if (req.method === 'POST' && path === '/api/login-code') {
     if (!await authAllowed(req)) return json({ error: 'Tente novamente mais tarde.' },429);
     const input = await readInput(req);
