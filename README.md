@@ -16,7 +16,9 @@ Requer Node.js 24. Copie `.env.example` para `.env` e execute `node --env-file=.
 
 ## Banco de dados
 
-Os SQLs estão na raiz do projeto. A instalação inicial começa por `schema.sql`, seguida pelos arquivos de evolução conforme as dependências e os nomes de tabela. Arquivos existentes incluem `schema-followup.sql`, `schema-admin.sql`, `schema-index.sql`, `schema-fiscal.sql`, `schema-email-2fa.sql`, `schema-auth-rate-limit.sql`, `schema-user-onboarding.sql`, `schema-plan-request.sql`, `schema-lite-send-id.sql` e `schema-password-reset.sql`. As funções `ara_reserve_lite_send_id` e `ara_finish_password_reset` são necessárias para a versão atual da API. Ainda não há uma sequência de migrations versionadas em `supabase/`.
+Os SQLs anteriores estão na raiz do projeto. A instalação inicial começa por `schema.sql`, seguida pelos arquivos de evolução conforme as dependências e os nomes de tabela. Arquivos existentes incluem `schema-followup.sql`, `schema-admin.sql`, `schema-index.sql`, `schema-fiscal.sql`, `schema-email-2fa.sql`, `schema-auth-rate-limit.sql`, `schema-user-onboarding.sql`, `schema-plan-request.sql`, `schema-lite-send-id.sql` e `schema-password-reset.sql`. As funções `ara_reserve_lite_send_id` e `ara_finish_password_reset` são necessárias para a versão atual da API. A primeira migration versionada está em `supabase/migrations/20261231000000_cleanup_expired.sql`; os SQLs anteriores ainda precisam ser organizados em uma sequência reproduzível.
+
+O Supabase Cron executa `aha-cleanup-expired` a cada hora. Ele remove sessões e códigos expirados, tentativas de login com mais de um dia, sessões de chat com mais de um dia, IDs de mensagens processadas e contadores Lite com mais de 31 dias. As conversas de clientes e os dados de cadastro não entram nessa limpeza; a política de retenção deles ainda precisa ser definida.
 
 ## Pendências antes da comercialização
 
