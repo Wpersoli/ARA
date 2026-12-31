@@ -10,7 +10,7 @@
 - Filas duráveis `ara_webhooks` e `ara_webhooks_dlq` criadas com pgmq.
 - Inbox privada com chave única `message_id` previne enqueue duplicado de reentregas.
 - Worker autenticado por segredo do Vault, executado a cada minuto via pg_cron; execuções de cron foram registradas como `succeeded`; o smoke test mais recente retornou HTTP 200.
-- Worker lê lotes de até dez mensagens, usa visibilidade inicial de 300 segundos, backoff exponencial de 300/600/1.200/2.400 segundos e envia para DLQ após cinco tentativas. A RPC de enqueue valida o envelope e a consistência do ID. Checkpoints SQL registram inbound e outbound uma única vez; resultado Meta ambíguo suprime o reenvio automático e encaminha para DLQ.
+- Worker lê lotes de até dez mensagens, usa visibilidade inicial de 300 segundos, timeout de disparo pg_net de 120 segundos e backoff exponencial de 300/600/1.200/2.400 segundos e envia para DLQ após cinco tentativas. A RPC de enqueue valida o envelope e a consistência do ID. Checkpoints SQL registram inbound e outbound uma única vez; resultado Meta ambíguo suprime o reenvio automático e encaminha para DLQ.
 - O comando salvo no pg_cron chama função privada; o token não fica em texto claro no comando.
 - Roteamento Lite determinístico: `ara_chat_active_sessions.phone` identifica um único negócio ativo por telefone; o histórico é separado por `(code, phone)`.
 
