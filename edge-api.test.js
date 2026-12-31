@@ -195,12 +195,18 @@ test('webhook queue has authenticated claim, visibility timeout, retry and dead-
   const schedule = readFileSync(path.join(__dirname, 'supabase/migrations/20261231093738_hide_worker_secret_from_cron_command.sql'), 'utf8');
   const atomic = readFileSync(path.join(__dirname, 'supabase/migrations/20261231093915_atomic_webhook_ack_and_dead_letter.sql'), 'utf8');
   const retry = readFileSync(path.join(__dirname, 'supabase/migrations/20261231095006_webhook_retry_backoff_and_retention.sql'), 'utf8');
+  const effects = readFileSync(path.join(__dirname, 'supabase/migrations/20261231095429_webhook_message_effects_idempotency.sql'), 'utf8');
   assert.match(source, /supabase\.rpc\('ara_enqueue_webhook'/);
   assert.match(source, /supabase\.rpc\('ara_worker_authorized'/);
   assert.match(source, /supabase\.rpc\('ara_worker_claim'/);
   assert.match(source, /supabase\.rpc\('ara_worker_ack'/);
   assert.match(source, /supabase\.rpc\('ara_worker_dead_letter'/);
   assert.match(source, /supabase\.rpc\('ara_worker_retry'/);
+  assert.match(source, /supabase\.rpc\('ara_worker_record_inbound'/);
+  assert.match(source, /supabase\.rpc\('ara_worker_begin_reply'/);
+  assert.match(source, /supabase\.rpc\('ara_worker_record_reply'/);
+  assert.match(source, /error instanceof AmbiguousDeliveryError/);
+  assert.doesNotMatch(source, /ara_lite_sends'\)\.delete\(\)\.eq\('id',reservation/);
   assert.doesNotMatch(source, /insert\(\{ message_id: message\.id \}\)/);
   assert.match(rpc, /pgmq\.read\('ara_webhooks', 300/i);
   assert.match(inbox, /on conflict \(message_id\) do nothing/i);
@@ -210,4 +216,7 @@ test('webhook queue has authenticated claim, visibility timeout, retry and dead-
   assert.match(retry, /power\(2, least\(p_read_ct - 1, 3\)\)/i);
   assert.match(retry, /interval '30 days'/i);
   assert.match(retry, /interval '90 days'/i);
+  assert.match(effects, /incoming_recorded_at/i);
+  assert.match(effects, /reply_attempted_at/i);
+  assert.match(effects, /reply_sent_at/i);
 });
