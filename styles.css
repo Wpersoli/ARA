@@ -75,3 +75,12 @@ body:has(.shell){overflow:hidden}
  .shell .sidebar.menu-open .nav{display:grid}
  .shell .main{margin:0;width:100%;height:auto;flex:1;padding:20px 16px;scrollbar-gutter:auto}
 }
+
+/* Account forms inside the shared panel shell. */
+.profile-main>.eyebrow,.profile-main>h1,.profile-main>#profile-email,
+.profile-main>form,.profile-main>#profile-error{max-width:760px}
+.profile-main>h1{color:#111b21;letter-spacing:-.04em;margin:8px 0}
+.profile-main>form{margin-top:18px;gap:14px}
+.profile-main>form h2{font-size:21px;margin:0;color:#111b21}
+.profile-main #avatar-preview{border-radius:50%;object-fit:cover}
+.profile-main .show-password{display:flex;align-items:center;gap:8px;color:#445058}

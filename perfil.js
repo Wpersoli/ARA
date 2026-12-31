@@ -45,7 +45,11 @@ for (const [id,path] of [['password-form','/api/change-password'],['email-form',
 }
 document.querySelector('#email-code').onsubmit = async event => {
   event.preventDefault(); const form = event.currentTarget;
-  try { await call('/api/confirm-email','POST',{challenge,code:form.elements.code.value}); location.href = '/'; }
+  try { await call('/api/confirm-email','POST',{challenge,code:form.elements.code.value}); location.replace('/painel#login'); }
   catch (error) { form.querySelector('[role=status]').textContent = error.message; }
 };
 
+
+fetch('/api/me', {cache:'no-store'}).then(async response => {
+  if (response.ok && (await response.json()).isAdmin) document.querySelector('#profile-admin-link').hidden = false;
+}).catch(() => {});

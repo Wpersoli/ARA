@@ -1,10 +1,25 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Área do usuário | A-HA.</title>
-<link rel="icon" href="/assets/aha-icon-on-light.png"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/auth-modal.css"><link rel="stylesheet" href="/whatsapp-theme.css" />
+<link rel="icon" href="/assets/aha-icon-on-light.png"><link rel="stylesheet" href="/styles.css?v=panel-profile-1"><link rel="stylesheet" href="/auth-modal.css"><link rel="stylesheet" href="/whatsapp-theme.css" />
 <link rel="apple-touch-icon" href="/assets/aha-icon-on-light.png" />
 <link rel="stylesheet" href="/aha-brand.css" />
 </head>
-<body><main class="registration"><header><a href="/">← A-HA.</a><a href="/painel">Painel do negócio →</a></header>
+<body><div class="shell">
+<aside class="sidebar">
+ <div class="brand"><a href="/" aria-label="A-HA., início"><img class="aha-panel-logo" src="/assets/aha-logo-on-dark.png" alt="A-HA. — Atendimento Humanizado e Automatizado"></a></div>
+ <nav class="nav" aria-label="Navegação">
+  <a class="active" href="/perfil" aria-current="page">◉ &nbsp; Minha conta</a>
+  <a href="/painel#meu-plano">◇ &nbsp; Meu plano</a>
+  <a href="/painel#inicio">⌂ &nbsp; Início</a>
+  <a href="/painel#configurar">⚙ &nbsp; Configurar</a>
+  <a href="/painel#testar">◯ &nbsp; Testar respostas</a>
+  <a href="/painel#contatos">☷ &nbsp; Contatos</a>
+  <a href="/painel#conexao">◎ &nbsp; Conexão</a>
+  <a href="/painel#admin" id="profile-admin-link" hidden>◆ &nbsp; Administração</a>
+ </nav>
+ <div class="side-help"><strong>Uma função, bem clara</strong>Respostas automáticas para clientes no WhatsApp.</div>
+</aside>
+<main class="main profile-main">
 <div class="eyebrow">A-HA. · CONTA PESSOAL</div><h1>Área do usuário</h1><p class="muted" id="profile-email"></p>
 <form id="profile-form" class="settings card"><h2>Dados pessoais</h2>
 <img id="avatar-preview" alt="Foto de perfil" hidden width="96" height="96">
@@ -23,4 +38,4 @@
 <label class="field">Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label>
 <label class="show-password"><input type="checkbox" data-show> Mostrar senha</label><button class="primary">Enviar código</button><p role="status"></p></form>
 <form id="email-code" class="settings card" hidden><label class="field">Código enviado ao novo e-mail<input name="code" pattern="[0-9]{6}" inputmode="numeric" required maxlength="6"></label><button class="primary">Confirmar e-mail</button><p role="status"></p></form>
-<p id="profile-error" role="status"></p></main><script src="/perfil.js"></script></body></html>
+<p id="profile-error" role="status"></p></main></div><script src="/panel-nav.js?v=1"></script><script src="/perfil.js?v=2"></script></body></html>
