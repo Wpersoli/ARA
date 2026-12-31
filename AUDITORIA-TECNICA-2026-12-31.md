@@ -1,0 +1,38 @@
+# ARA — atualização da auditoria técnica (2026-12-31)
+
+## Estado de produção verificado
+
+- Supabase project `ara` em `ACTIVE_HEALTHY`.
+- Edge Function `ara-api` versão 26, status `ACTIVE`, `verify_jwt=false`.
+- Edge Function mantém HMAC para webhooks Meta e autenticação própria das rotas de API.
+- Credenciais Meta armazenadas no Supabase Vault; colunas de segredos removidas de `ara_businesses` e `ara_settings`.
+- Sessões de aplicação revogadas após detecção de cabeçalhos Cookie nos logs; tabela `ara_sessions` verificada vazia.
+- Filas duráveis `ara_webhooks` e `ara_webhooks_dlq` criadas com pgmq.
+- Inbox privada com chave única `message_id` previne enqueue duplicado de reentregas.
+- Worker autenticado por segredo do Vault, executado a cada minuto via pg_cron; quatro execuções consecutivas foram registradas como `succeeded`.
+- Worker lê lotes de até dez mensagens, usa visibilidade de 300 segundos, reprocessa falhas e envia para DLQ após cinco tentativas.
+- O comando salvo no pg_cron chama função privada; o token não fica em texto claro no comando.
+- Roteamento Lite determinístico: `ara_chat_active_sessions.phone` identifica um único negócio ativo por telefone; o histórico é separado por `(code, phone)`.
+
+## Testes executados
+
+- `npm test`: 16/16 aprovados.
+- `node --check edge-api.js` e `node --check edge-api.test.js`: aprovados.
+- `npm run build`: aprovado, 28 arquivos e 17 imagens em `dist/`.
+- Teste SQL transacional de enqueue/claim/ACK: aprovado.
+- Teste SQL transacional de cinco leituras e transferência para DLQ: aprovado.
+- Verificação de autorização: `anon` não executa enqueue/claim; `service_role` executa; tabelas privadas com RLS.
+- Chamada interna do worker via pg_net: HTTP 200 com fila vazia.
+
+## Riscos e pendências reais
+
+1. **Sem credenciais Meta reais:** não foi possível testar callback Meta real, envio de WhatsApp, status callback ou falha de rede após aceite.
+2. **At-least-once, não exactly-once:** se a Meta aceitar uma mensagem e o worker cair antes do ACK, o retry pode duplicar a resposta. Falta reconciliação do estado ambíguo e operação administrativa auditada de replay/descartar DLQ.
+3. **Privilégios Supabase:** `service_role` ainda possui grant preexistente SELECT/DELETE em `vault.decrypted_secrets`, concedido por `supabase_admin`; a conexão atual não pode revogar grants de outro grantor. Os default privileges de `supabase_admin` também permanecem pendentes.
+4. **Logs históricos:** cabeçalhos Cookie foram registrados em logs. Duas sessões persistidas foram revogadas e não há sessões ativas; retenção/expurgo dos logs históricos precisa ser tratado nos controles administrativos do projeto.
+5. **Testes de release ausentes:** sem pentest, teste de carga, teste de isolamento com duas contas reais, envio real Meta/Brevo ou restauração de backup validada.
+6. **Node local:** runtime de auditoria foi Node 22.16.0, abaixo de `engines.node >=24`; Vercel está configurada em Node 26.x.
+
+## Conclusão
+
+O processamento síncrono do webhook foi substituído por fila durável e worker em produção. As correções de credenciais Meta, sessões e validação HTTP permanecem. O projeto ainda **não está certificado como 10/10** e não deve ser declarado pronto para escala comercial irrestrita até que os itens acima sejam encerrados e os testes reais sejam executados.
