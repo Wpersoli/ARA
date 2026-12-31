@@ -40,4 +40,4 @@
 
 O processamento síncrono do webhook foi substituído por fila durável e worker em produção, com backoff exponencial, retenção agendada, checkpoints de efeitos e trava de tentativa única para respostas externas. As correções de credenciais Meta, sessões e validação HTTP permanecem. O projeto ainda **não está certificado como 10/10** e não deve ser declarado pronto para escala comercial irrestrita até que os itens acima sejam encerrados e os testes reais sejam executados.
 
-- Workflow GitHub Actions configurado para Node 24 (sintaxe, testes e build). O conector não retornou execução de Actions para o commit; portanto, Node 24 ainda não foi validado em CI. Testes locais rodaram em Node 22 e Vercel em Node 26.
+- Workflow GitHub Actions configurado para Node 24 (sintaxe, testes e build). A primeira execução falhou antes dos testes porque faltava `package-lock.json`; o lockfile foi adicionado no commit `fdc04495b03a05ca293226d4782dda0c9b3d46ec`. A execução CI #4 desse commit concluiu `success`: setup Node 24.24.0, `npm ci`, verificações de sintaxe, `npm test` e `npm run build` passaram. O build local anterior segue sendo Node 22.16.0; Vercel usa Node 26.x.
