@@ -220,6 +220,7 @@ body.home-page{
  :root{--home-max:clamp(1200px,calc(60vw + 120px),1664px)}
 }
 
+
 /* Blend the artwork into the extended background only when side space exists. */
 @media(min-width:761px){
  .home-page .banner-hero .banner-slide-1{--stage-art:url('/assets/aha-banner-robot-v2.jpg')}
@@ -298,4 +299,10 @@ body.home-page{
     grid-area:auto;
     width:100%;
   }
+}
+
+/* Preserve the full 2.56:1 artwork in short notebook windows. */
+@media(min-width:1024px) and (max-width:1500px) and (max-height:900px){
+ .home-page .banner-hero .aha-first-art .banner-art,
+ .home-page .banner-hero .banner-slide>.banner-art{object-fit:contain}
 }
