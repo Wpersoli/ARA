@@ -3,7 +3,7 @@
 ## Estado de produção verificado
 
 - Supabase project `ara` em `ACTIVE_HEALTHY`.
-- Edge Function `ara-api` versão 26, status `ACTIVE`, `verify_jwt=false`.
+- Edge Function `ara-api` versão 27, status `ACTIVE`, `verify_jwt=false`.
 - Edge Function mantém HMAC para webhooks Meta e autenticação própria das rotas de API.
 - Credenciais Meta armazenadas no Supabase Vault; colunas de segredos removidas de `ara_businesses` e `ara_settings`.
 - Sessões de aplicação revogadas após detecção de cabeçalhos Cookie nos logs; tabela `ara_sessions` verificada vazia.
