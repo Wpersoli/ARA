@@ -199,7 +199,8 @@ test('webhook queue has authenticated claim, visibility timeout, retry and dead-
   const timeout = readFileSync(path.join(__dirname, 'supabase/migrations/20261231095624_increase_webhook_worker_http_timeout.sql'), 'utf8');
   assert.match(source, /supabase\.rpc\('ara_enqueue_webhook'/);
   assert.match(source, /supabase\.rpc\('ara_worker_authorized'/);
-  assert.match(source, /supabase\.rpc\('ara_worker_claim'/);
+  assert.match(source, /supabase\.rpc\('ara_worker_claim', \{ p_qty: 5 \}\)/);
+  assert.match(source, /AbortSignal\.timeout\(15000\)/);
   assert.match(source, /supabase\.rpc\('ara_worker_ack'/);
   assert.match(source, /supabase\.rpc\('ara_worker_dead_letter'/);
   assert.match(source, /supabase\.rpc\('ara_worker_retry'/);
