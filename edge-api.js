@@ -68,9 +68,20 @@ function faqPairs(value) {
 }
 function generateReply(question, config) {
   const q = normalized(question);
-  const words = q.split(/\W+/).filter(word => word.length > 3 && !['qual','quanto','quais','voces','fazer','fazem','custa','preco','valor'].includes(word));
-  const match = faqPairs(config.faq).map(pair => ({ answer: pair.answer, score: words.filter(word => normalized(pair.question).includes(word)).length })).sort((a,b) => b.score - a.score)[0];
+  if (/^(oi|ola|bom dia|boa tarde|boa noite)[!?. ]*$/.test(q)) return config.greeting || `Olá! Você está falando com ${config.business}. Como posso ajudar?`;
+  const stop = new Set(['qual','quanto','quais','voces','voce','fazer','fazem','custa','preco','valor','aceita','aceitam','tem','faz','sobre','para','com','onde']);
+  const terms = text => normalized(text).split(/[^a-z0-9]+/).filter(word => word.length > 2 && !stop.has(word));
+  const words = terms(q);
+  const match = faqPairs(config.faq).map(pair => ({ answer: pair.answer, score: words.filter(word => terms(pair.question).includes(word)).length })).sort((a,b) => b.score - a.score)[0];
   if (match?.score > 0 && match.answer) return match.answer.slice(0,1000);
+  if (/\b(pix|cheque|cartao|dinheiro)\b/.test(q)) {
+    const payment = faqPairs(config.faq).find(pair => new RegExp(`\\b${/\b(pix|cheque|cartao|dinheiro)\b/.exec(q)[1]}\\b`).test(normalized(pair.question + ' ' + pair.answer)));
+    return payment ? payment.answer.slice(0,1000) : 'Não tenho essa forma de pagamento confirmada. Consulte o estabelecimento.';
+  }
+  if (/\b(entrega|entregam|delivery)\b/.test(q)) {
+    const delivery = faqPairs(config.faq).find(pair => /\b(entrega|entregam|delivery)\b/.test(normalized(pair.question)));
+    return delivery ? delivery.answer.slice(0,1000) : 'Não tenho a informação de entrega confirmada. Consulte o estabelecimento.';
+  }
   if (/horario|abre|fecha|funciona/.test(q)) return config.hours ? `${config.business} atende: ${config.hours}.` : 'Ainda não tenho o horário informado.';
   if (/servico|preco|valor|custa|oferece/.test(q)) return config.services ? `Informações sobre nossos serviços: ${config.services}`.slice(0,1000) : 'Ainda não tenho detalhes dos serviços.';
   return 'Ainda não tenho essa informação. Fale diretamente com o estabelecimento para confirmar.';
@@ -84,14 +95,21 @@ async function send(to, text, b, platform) {
   const token = b.plan === 'business' ? b.meta_access_token : platform.meta_access_token;
   const phoneId = b.plan === 'business' ? b.meta_phone_number_id : platform.meta_phone_number_id;
   if (!token || !phoneId) return false;
+  let reservation = null;
   if (b.plan === 'lite') {
-    const { data, error } = await supabase.rpc('ara_reserve_lite_send', { p_code: b.code });
+    const { data, error } = await supabase.rpc('ara_reserve_lite_send_id', { p_code: b.code });
     if (error) throw error;
     if (!data) return false;
+    reservation = data;
   }
-  const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${phoneId}/messages`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text } }) });
-  if (!response.ok) throw new Error(`Meta respondeu ${response.status}: ${(await response.text()).slice(0,200)}`);
-  return true;
+  try {
+    const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${phoneId}/messages`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text } }) });
+    if (!response.ok) throw new Error(`Meta respondeu ${response.status}: ${(await response.text()).slice(0,200)}`);
+    return true;
+  } catch (error) {
+    if (reservation) await supabase.from('ara_lite_sends').delete().eq('id',reservation);
+    throw error;
+  }
 }
 function validSignature(raw, signature, secret) {
   if (!secret || !signature?.startsWith('sha256=')) return false;
@@ -124,6 +142,7 @@ async function webhook(req, path, url) {
       if (seenError?.code === '23505') continue;
       if (seenError) throw seenError;
       if (!inserted?.length) continue;
+      try {
       const text = message.text.body.trim();
       if (own) {
         await record(own.code, message.from, 'cliente', text);
@@ -150,6 +169,10 @@ async function webhook(req, path, url) {
       await record(selected.code, message.from, 'cliente', text);
       const reply = generateReply(text.slice(0,2000), selected);
       if (await send(message.from, reply, selected, platform)) await record(selected.code, message.from, 'ara', reply);
+      } catch (error) {
+        await supabase.from('ara_seen_messages').delete().eq('message_id',message.id);
+        throw error;
+      }
     }
   }
   return json({ ok: true });
@@ -268,6 +291,11 @@ async function api(req, path) {
     return json({ok:true});
   }
   if (req.method === 'POST' && ['/api/change-password','/api/change-email'].includes(path)) {
+    const session = await loginBusiness(req);
+    if (!session) return json({error:'Entre na sua conta.'},401);
+    const { data: allowed, error: limitError } = await supabase.rpc('ara_auth_allowed', {p_key:sha('account-change:' + session.code),p_limit:10});
+    if (limitError) throw limitError;
+    if (!allowed) return json({error:'Muitas tentativas. Aguarde antes de tentar novamente.'},429);
     const p = await readInput(req);
     const given = await hashPassword(String(p.currentPassword || ''),selected.salt);
     if (!timingSafeEqual(Buffer.from(given,'hex'),Buffer.from(selected.password_hash,'hex'))) return json({error:'Senha atual incorreta.'},401);

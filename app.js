@@ -68,13 +68,24 @@ fiscalUpdate.addEventListener('submit', async event => {
 const googleButton = document.createElement('a');
 googleButton.className = 'secondary google-login';
 googleButton.textContent = 'Continuar com Google';
-googleButton.href = 'https://cdmkzqvryqjqgwjcdnht.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/painel');
+googleButton.href = '#google';
+googleButton.addEventListener('click', event => {
+  event.preventDefault();
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(24)), byte => byte.toString(16).padStart(2,'0')).join('');
+  sessionStorage.setItem('aha-google-state', state);
+  const redirect = new URL('/painel', location.origin);
+  redirect.searchParams.set('google_state', state);
+  location.assign('https://cdmkzqvryqjqgwjcdnht.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirect.toString()));
+});
 authForm.before(googleButton);
 let googleToken = '';
 const oauth = new URLSearchParams(location.hash.slice(1));
 if (oauth.has('access_token')) {
-  googleToken = oauth.get('access_token');
-  history.replaceState(null, '', '/painel#cadastro');
+  const expected = sessionStorage.getItem('aha-google-state');
+  const returned = new URLSearchParams(location.search).get('google_state');
+  sessionStorage.removeItem('aha-google-state');
+  if (expected && returned === expected) googleToken = oauth.get('access_token');
+  history.replaceState(null, '', '/painel' + (googleToken ? '#cadastro' : '#login'));
 }
 const authSwitch = document.createElement('a');
 authSwitch.className = 'muted';
