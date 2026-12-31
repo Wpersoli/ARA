@@ -245,7 +245,9 @@ async function runWebhookWorker(req) {
         if (dlqError) { console.error('ARA webhook DLQ failure:', dlqError.message); retried++; }
         else deadLettered++;
       } else {
-        console.error('ARA webhook job failed:', String(job.message?.message_id || 'unknown'), String(error?.message || 'processing failed').slice(0,300));
+        const { data: retryDelay, error: retryError } = await supabase.rpc('ara_worker_retry', { p_msg_id: job.msg_id, p_read_ct: Number(job.read_ct) });
+        if (retryError) console.error('ARA webhook retry scheduling failed:', retryError.message);
+        else console.error('ARA webhook job deferred:', String(job.message?.message_id || 'unknown'), 'retry_in_seconds=' + retryDelay);
         retried++;
       }
     }
@@ -272,19 +274,24 @@ async function webhook(req, path, url) {
   catch { return json({ error: 'JSON inválido' }, 400); }
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return json({ error: 'Payload inválido' }, 400);
 
+  if (!Array.isArray(payload.entry)) return json({ error: 'Estrutura de webhook inválida' }, 400);
   let queued = 0;
-  for (const entry of payload.entry || []) for (const change of entry.changes || []) {
-    const value = change.value || {};
-    const phoneId = String(value.metadata?.phone_number_id || '');
-    const expectedPhoneId = String(code ? own.meta_phone_number_id : platform.meta_phone_number_id);
-    if (!phoneId || phoneId !== expectedPhoneId) continue;
-    for (const message of value.messages || []) {
-      if (message.type !== 'text' || !message.text?.body || !message.from || !message.id) continue;
-      const { data, error } = await supabase.rpc('ara_enqueue_webhook', {
-        p_payload: { message_id: String(message.id), phone_number_id: phoneId, code, message }
-      });
-      if (error) throw error;
-      if (data !== null) queued++;
+  for (const entry of payload.entry) {
+    const changes = Array.isArray(entry?.changes) ? entry.changes : [];
+    for (const change of changes) {
+      const value = change?.value || {};
+      const phoneId = String(value.metadata?.phone_number_id || '');
+      const expectedPhoneId = String(code ? own.meta_phone_number_id : platform.meta_phone_number_id);
+      if (!phoneId || phoneId !== expectedPhoneId) continue;
+      const messages = Array.isArray(value.messages) ? value.messages : [];
+      for (const message of messages) {
+        if (message.type !== 'text' || !message.text?.body || !message.from || !message.id) continue;
+        const { data, error } = await supabase.rpc('ara_enqueue_webhook', {
+          p_payload: { message_id: String(message.id), phone_number_id: phoneId, code, message }
+        });
+        if (error) throw error;
+        if (data !== null) queued++;
+      }
     }
   }
   return json({ ok: true, queued });
