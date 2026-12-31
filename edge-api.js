@@ -18,16 +18,61 @@ function linkFor(b, settings) {
   return null;
 }
 const accountResult = (b, settings) => ({ business: publicBusiness(b), link: linkFor(b, settings), isAdmin: b.email === settings.admin_email, channelReady: b.plan === 'business' ? Boolean(b.whatsapp_number && b.meta_phone_number_id && b.meta_access_token && b.meta_app_secret && b.meta_verify_token) : b.plan === 'lite' ? Boolean(settings.meta_verify_token && settings.meta_app_secret && settings.meta_access_token && settings.meta_phone_number_id) : false });
+async function metaConfig(code) {
+  const { data, error } = await supabase.rpc('ara_get_meta_config', { p_code: code || null });
+  if (error) throw error;
+  return data || {};
+}
+async function hydrateBusiness(business) {
+  return business ? { ...business, ...await metaConfig(business.code) } : null;
+}
 async function one(table, column, value) {
   const { data, error } = await supabase.from(table).select('*').eq(column, value).maybeSingle();
   if (error) throw error;
+  if (table === 'ara_businesses') return await hydrateBusiness(data);
+  if (table === 'ara_settings' && data) return { ...data, ...await metaConfig(null) };
   return data;
 }
 async function settings() { return await one('ara_settings', 'id', 1); }
+class InputError extends Error {
+  constructor(message, status = 400) { super(message); this.name = 'InputError'; this.status = status; }
+}
+async function readTextLimited(req, limit = 65536) {
+  const declaredLength = Number(req.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > limit) throw new InputError('Corpo excede o limite permitido.', 413);
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limit) {
+        await reader.cancel('Payload limit exceeded');
+        throw new InputError('Corpo excede o limite permitido.', 413);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { throw new InputError('Corpo deve usar UTF-8 válido.', 400); }
+}
 async function readInput(req) {
-  const text = await req.text();
-  if (text.length > 65536) throw new Error('Corpo excede 64 KB');
-  return JSON.parse(text || '{}');
+  const contentType = (req.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
+  if (contentType && contentType !== 'application/json') throw new InputError('Content-Type deve ser application/json.', 415);
+  const text = await readTextLimited(req);
+  try {
+    const value = JSON.parse(text || '{}');
+    if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error('JSON object expected');
+    return value;
+  } catch { throw new InputError('JSON inválido.'); }
 }
 async function authAllowed(req) {
   const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown').split(',')[0].trim();
@@ -121,6 +166,93 @@ function validSignature(raw, signature, secret) {
   const received = Buffer.from(signature.slice(7), 'hex');
   return expected.length === received.length && timingSafeEqual(expected, received);
 }
+async function processWebhookMessage(envelope) {
+  const message = envelope.message;
+  const messageId = String(envelope.message_id);
+  const { data: seen, error: seenError } = await supabase.from('ara_seen_messages').select('message_id').eq('message_id',messageId).maybeSingle();
+  if (seenError) throw seenError;
+  if (seen) return 'duplicate';
+
+  const platform = await settings();
+  if (String(envelope.phone_number_id) !== String(envelope.code ? (await one('ara_businesses','code',envelope.code))?.meta_phone_number_id : platform.meta_phone_number_id)) {
+    throw new Error('Webhook phone number mapping mismatch');
+  }
+  const own = envelope.code ? await one('ara_businesses','code',envelope.code) : null;
+  if (envelope.code && own?.plan !== 'business') throw new Error('Business webhook target is no longer active');
+  const text = String(message.text?.body || '').trim();
+  if (!text || !message.from) return 'ignored';
+
+  if (own) {
+    await record(own.code, message.from, 'cliente', text);
+    const reply = /^(oi|ola|olá|bom dia|boa tarde|boa noite)[!. ]*$/i.test(text) ? (own.greeting || ('Olá! Você está falando com ' + own.business + '. Como posso ajudar?')) : generateReply(text.slice(0,2000), own);
+    if (await send(message.from, reply, own, platform)) await recordSent(own.code, message.from, reply);
+  } else {
+    const startCode = /^(?:INICIAR\s+)?([A-F0-9]{8})$/i.exec(text)?.[1]?.toUpperCase();
+    if (startCode) {
+      const selected = await one('ara_businesses','code',startCode);
+      if (selected?.plan === 'lite') {
+        const now = new Date().toISOString();
+        const { error: historyError } = await supabase.from('ara_chat_sessions').upsert({ phone: message.from, code: startCode, last_at: now }, { onConflict: 'code,phone' });
+        if (historyError) throw historyError;
+        const { error: activeError } = await supabase.from('ara_chat_active_sessions').upsert({ phone: message.from, code: startCode, last_at: now }, { onConflict: 'phone' });
+        if (activeError) throw activeError;
+        await record(startCode, message.from, 'cliente', text);
+        const greeting = selected.greeting || ('Olá! Você está falando com ' + selected.business + '. Como posso ajudar?');
+        if (await send(message.from, greeting, selected, platform)) await recordSent(startCode, message.from, greeting);
+      }
+    } else {
+      const { data: active, error: activeError } = await supabase.from('ara_chat_active_sessions').select('code,last_at').eq('phone', message.from).maybeSingle();
+      if (activeError) throw activeError;
+      if (active && Date.now() - new Date(active.last_at).getTime() < 86400000) {
+        const selected = await one('ara_businesses','code',active.code);
+        if (selected?.plan === 'lite') {
+          const now = new Date().toISOString();
+          const { error: updateError } = await supabase.from('ara_chat_active_sessions').update({ last_at: now }).eq('phone', message.from);
+          if (updateError) throw updateError;
+          const { error: historyError } = await supabase.from('ara_chat_sessions').update({ last_at: now }).eq('code', selected.code).eq('phone', message.from);
+          if (historyError) throw historyError;
+          await record(selected.code, message.from, 'cliente', text);
+          const reply = generateReply(text.slice(0,2000), selected);
+          if (await send(message.from, reply, selected, platform)) await recordSent(selected.code, message.from, reply);
+        }
+      }
+    }
+  }
+
+  const { error: markError } = await supabase.from('ara_seen_messages').insert({ message_id: messageId });
+  if (markError && markError.code !== '23505') throw markError;
+  return 'processed';
+}
+
+async function runWebhookWorker(req) {
+  const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i,'');
+  const { data: authorized, error: authError } = await supabase.rpc('ara_worker_authorized', { p_token: token });
+  if (authError) throw authError;
+  if (!authorized) return json({ error: 'Unauthorized' }, 401);
+
+  const { data: jobs, error: claimError } = await supabase.rpc('ara_worker_claim', { p_qty: 10 });
+  if (claimError) throw claimError;
+  let processed = 0, duplicates = 0, retried = 0, deadLettered = 0;
+  for (const job of jobs || []) {
+    try {
+      const outcome = await processWebhookMessage(job.message);
+      const { data: archived, error: ackError } = await supabase.rpc('ara_worker_ack', { p_msg_id: job.msg_id });
+      if (ackError || !archived) throw ackError || new Error('Queue acknowledgement failed');
+      if (outcome === 'duplicate') duplicates++; else processed++;
+    } catch (error) {
+      if (Number(job.read_ct) >= 5) {
+        const { error: dlqError } = await supabase.rpc('ara_worker_dead_letter', { p_msg_id: job.msg_id, p_reason: String(error?.message || 'processing failed').slice(0,500) });
+        if (dlqError) { console.error('ARA webhook DLQ failure:', dlqError.message); retried++; }
+        else deadLettered++;
+      } else {
+        console.error('ARA webhook job failed:', String(job.message?.message_id || 'unknown'), String(error?.message || 'processing failed').slice(0,300));
+        retried++;
+      }
+    }
+  }
+  return json({ ok: true, processed, duplicates, retried, deadLettered });
+}
+
 async function webhook(req, path, url) {
   const code = /^\/webhook\/([A-F0-9]{8})$/.exec(path)?.[1] || null;
   const platform = await settings();
@@ -133,53 +265,29 @@ async function webhook(req, path, url) {
     return new Response(ok ? url.searchParams.get('hub.challenge') || '' : 'Forbidden', { status: ok ? 200 : 403, headers: { 'content-type': 'text/plain' } });
   }
   if (req.method !== 'POST') return json({ error: 'Método inválido' }, 405);
-  const raw = await req.text();
-  if (raw.length > 65536) return json({ error: 'Corpo excede 64 KB' }, 413);
+  const raw = await readTextLimited(req, 65536);
   if (!validSignature(raw, req.headers.get('x-hub-signature-256'), secret)) return json({ error: 'Assinatura inválida' }, 403);
-  const payload = JSON.parse(raw);
+  let payload;
+  try { payload = JSON.parse(raw); }
+  catch { return json({ error: 'JSON inválido' }, 400); }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return json({ error: 'Payload inválido' }, 400);
+
+  let queued = 0;
   for (const entry of payload.entry || []) for (const change of entry.changes || []) {
     const value = change.value || {};
-    if (String(value.metadata?.phone_number_id) !== String(code ? own.meta_phone_number_id : platform.meta_phone_number_id)) continue;
+    const phoneId = String(value.metadata?.phone_number_id || '');
+    const expectedPhoneId = String(code ? own.meta_phone_number_id : platform.meta_phone_number_id);
+    if (!phoneId || phoneId !== expectedPhoneId) continue;
     for (const message of value.messages || []) {
       if (message.type !== 'text' || !message.text?.body || !message.from || !message.id) continue;
-      const { data: inserted, error: seenError } = await supabase.from('ara_seen_messages').insert({ message_id: message.id }).select('message_id');
-      if (seenError?.code === '23505') continue;
-      if (seenError) throw seenError;
-      if (!inserted?.length) continue;
-      try {
-      const text = message.text.body.trim();
-      if (own) {
-        await record(own.code, message.from, 'cliente', text);
-        const reply = /^(oi|ola|olá|bom dia|boa tarde|boa noite)[!. ]*$/i.test(text) ? (own.greeting || `Olá! Você está falando com ${own.business}. Como posso ajudar?`) : generateReply(text.slice(0,2000), own);
-        if (await send(message.from, reply, own, platform)) await recordSent(own.code, message.from, reply);
-        continue;
-      }
-      const startCode = /^(?:INICIAR\s+)?([A-F0-9]{8})$/i.exec(text)?.[1]?.toUpperCase();
-      if (startCode) {
-        const selected = await one('ara_businesses','code',startCode);
-        if (selected?.plan !== 'lite') continue;
-        const { error } = await supabase.from('ara_chat_sessions').upsert({ phone: message.from, code: startCode, last_at: new Date().toISOString() });
-        if (error) throw error;
-        await record(startCode, message.from, 'cliente', text);
-        const greeting = selected.greeting || `Olá! Você está falando com ${selected.business}. Como posso ajudar?`;
-        if (await send(message.from, greeting, selected, platform)) await recordSent(startCode, message.from, greeting);
-        continue;
-      }
-      const active = await one('ara_chat_sessions','phone',message.from);
-      if (!active || Date.now() - new Date(active.last_at).getTime() >= 86400000) continue;
-      const selected = await one('ara_businesses','code',active.code);
-      if (selected?.plan !== 'lite') continue;
-      await supabase.from('ara_chat_sessions').update({ last_at: new Date().toISOString() }).eq('phone', message.from);
-      await record(selected.code, message.from, 'cliente', text);
-      const reply = generateReply(text.slice(0,2000), selected);
-      if (await send(message.from, reply, selected, platform)) await recordSent(selected.code, message.from, reply);
-      } catch (error) {
-        await supabase.from('ara_seen_messages').delete().eq('message_id',message.id);
-        throw error;
-      }
+      const { data, error } = await supabase.rpc('ara_enqueue_webhook', {
+        p_payload: { message_id: String(message.id), phone_number_id: phoneId, code, message }
+      });
+      if (error) throw error;
+      if (data !== null) queued++;
     }
   }
-  return json({ ok: true });
+  return json({ ok: true, queued });
 }
 async function api(req, path) {
   if (req.method === 'POST' && path === '/api/reset-request') {
@@ -388,7 +496,8 @@ async function api(req, path) {
     if (req.method === 'GET' && path === '/api/admin/businesses') {
       const { data, error } = await supabase.from('ara_businesses').select('*').order('created_at');
       if (error) throw error;
-      return json({ businesses: data.map(adminBusiness) });
+      const hydrated = await Promise.all(data.map(hydrateBusiness));
+      return json({ businesses: hydrated.map(adminBusiness) });
     }
     const match = /^\/api\/admin\/businesses\/([A-F0-9]{8})$/.exec(path);
     if (req.method === 'PUT' && match) {
@@ -398,11 +507,26 @@ async function api(req, path) {
       if (!b) return json({ error: 'Negócio não encontrado' }, 404);
       const changes = { plan: input.plan, requested_plan: null };
       for (const key of ['business','hours','services','faq','greeting']) if(typeof input[key]==='string') changes[key]=input[key].slice(0,5000);
-      for (const [camel,snake] of Object.entries({ whatsappNumber:'whatsapp_number', metaPhoneNumberId:'meta_phone_number_id', metaAccessToken:'meta_access_token', metaAppSecret:'meta_app_secret', metaVerifyToken:'meta_verify_token' })) if (typeof input[camel] === 'string' && input[camel].trim()) changes[snake] = input[camel].trim().slice(0,2000);
-      if (input.plan === 'business' && !['whatsapp_number','meta_phone_number_id','meta_access_token','meta_app_secret','meta_verify_token'].every(key => changes[key] || b[key])) return json({ error: 'Informe número, Phone Number ID, token de acesso, App Secret e token de verificação antes de ativar Business' }, 400);
-      const { data, error } = await supabase.from('ara_businesses').update(changes).eq('code',b.code).select('*').single();
+      if (typeof input.whatsappNumber === 'string' && input.whatsappNumber.trim()) changes.whatsapp_number = input.whatsappNumber.trim().slice(0,40);
+      const metaInput = {
+        p_code: b.code,
+        p_access_token: typeof input.metaAccessToken === 'string' && input.metaAccessToken.trim() ? input.metaAccessToken.trim().slice(0,2000) : null,
+        p_app_secret: typeof input.metaAppSecret === 'string' && input.metaAppSecret.trim() ? input.metaAppSecret.trim().slice(0,2000) : null,
+        p_verify_token: typeof input.metaVerifyToken === 'string' && input.metaVerifyToken.trim() ? input.metaVerifyToken.trim().slice(0,2000) : null,
+        p_phone_number_id: typeof input.metaPhoneNumberId === 'string' && input.metaPhoneNumberId.trim() ? input.metaPhoneNumberId.trim().slice(0,100) : null
+      };
+      const hasMetaChanges = Object.entries(metaInput).some(([key,value]) => key !== 'p_code' && value !== null);
+      if (hasMetaChanges) {
+        const { error: metaError } = await supabase.rpc('ara_set_meta_config', metaInput);
+        if (metaError) throw metaError;
+      }
+      const currentMeta = await metaConfig(b.code);
+      const hasBusinessChannel = (changes.whatsapp_number || b.whatsapp_number) &&
+        ['meta_phone_number_id','meta_access_token','meta_app_secret','meta_verify_token'].every(key => currentMeta[key] || b[key]);
+      if (input.plan === 'business' && !hasBusinessChannel) return json({ error: 'Informe número, Phone Number ID, token de acesso, App Secret e token de verificação antes de ativar Business' }, 400);
+      const { error } = await supabase.from('ara_businesses').update(changes).eq('code',b.code);
       if (error) throw error;
-      return json({ business: adminBusiness(data) });
+      return json({ business: adminBusiness(await one('ara_businesses','code',b.code)) });
     }
     if (req.method === 'PUT' && /^\/api\/admin\/accounts\/[A-F0-9]{8}$/.test(path)) {
       const code = path.split('/').pop(), input = await readInput(req);
@@ -427,9 +551,21 @@ async function api(req, path) {
     }
     if (req.method === 'PUT' && path === '/api/admin/platform') {
       const input = await readInput(req); const changes = {};
-      for (const [camel,snake] of Object.entries({ publicWhatsAppNumber:'public_whatsapp_number', metaPhoneNumberId:'meta_phone_number_id', metaAccessToken:'meta_access_token', metaAppSecret:'meta_app_secret', metaVerifyToken:'meta_verify_token' })) if (typeof input[camel] === 'string' && input[camel].trim()) changes[snake] = input[camel].trim().slice(0,2000);
-      const { data, error } = await supabase.from('ara_settings').update(changes).eq('id',1).select('*').single();
+      if (typeof input.publicWhatsAppNumber === 'string' && input.publicWhatsAppNumber.trim()) changes.public_whatsapp_number = input.publicWhatsAppNumber.trim().slice(0,40);
+      const { error } = await supabase.from('ara_settings').update(changes).eq('id',1);
       if (error) throw error;
+      const metaInput = {
+        p_code: null,
+        p_access_token: typeof input.metaAccessToken === 'string' && input.metaAccessToken.trim() ? input.metaAccessToken.trim().slice(0,2000) : null,
+        p_app_secret: typeof input.metaAppSecret === 'string' && input.metaAppSecret.trim() ? input.metaAppSecret.trim().slice(0,2000) : null,
+        p_verify_token: typeof input.metaVerifyToken === 'string' && input.metaVerifyToken.trim() ? input.metaVerifyToken.trim().slice(0,2000) : null,
+        p_phone_number_id: typeof input.metaPhoneNumberId === 'string' && input.metaPhoneNumberId.trim() ? input.metaPhoneNumberId.trim().slice(0,100) : null
+      };
+      if (Object.entries(metaInput).some(([key,value]) => key !== 'p_code' && value !== null)) {
+        const { error: metaError } = await supabase.rpc('ara_set_meta_config', metaInput);
+        if (metaError) throw metaError;
+      }
+      const data = await settings();
       return json({ publicWhatsAppNumber: data.public_whatsapp_number, metaConfigured: Boolean(data.meta_verify_token && data.meta_app_secret && data.meta_access_token && data.meta_phone_number_id), metaPhoneNumberId: data.meta_phone_number_id });
     }
     return json({ error: 'Não encontrado' }, 404);
@@ -440,7 +576,7 @@ async function api(req, path) {
     if (selected.plan === plan) return json({ error: 'Este plano já está ativo' }, 400);
     const { data, error } = await supabase.from('ara_businesses').update({ requested_plan: plan }).eq('code',selected.code).select('*').single();
     if (error) throw error;
-    return json(accountResult(data, await settings()));
+    return json(accountResult(await one('ara_businesses','code',selected.code), await settings()));
   }
   if (req.method === 'GET' && path === '/api/me') return json(accountResult(selected, await settings()));
   if (req.method === 'PUT' && path === '/api/me') {
@@ -449,7 +585,7 @@ async function api(req, path) {
     if (!changes.business.trim()) return json({ error: 'Informe o nome do negócio' }, 400);
     const { data, error } = await supabase.from('ara_businesses').update(changes).eq('code',selected.code).select('*').single();
     if (error) throw error;
-    return json(accountResult(data, await settings()));
+    return json(accountResult(await one('ara_businesses','code',selected.code), await settings()));
   }
   if (req.method === 'GET' && path === '/api/contacts') {
     const { data, error } = await supabase.from('ara_contacts').select('phone,started_at,last_seen,messages').eq('code',selected.code).order('last_seen',{ ascending:false });
@@ -466,9 +602,13 @@ Deno.serve(async req => {
   try {
     const url = new URL(req.url);
     const path = url.pathname.replace(/^.*?\/ara-api(?=\/|$)/,'') || '/';
+    if (path === '/internal/worker' && req.method === 'POST') return await runWebhookWorker(req);
     if (/^\/webhook(?:\/[A-F0-9]{8})?$/.test(path)) return await webhook(req,path,url);
     if (path.startsWith('/api/')) return await api(req,path);
     return json({ error: 'Não encontrado' }, 404);
-  } catch (error) { return errorResponse(error); }
+  } catch (error) {
+    if (error instanceof InputError) return json({ error: error.message }, error.status);
+    return errorResponse(error);
+  }
 });
 
