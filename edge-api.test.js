@@ -9,9 +9,11 @@ const crypto = require('node:crypto');
 const source = readFileSync(path.join(__dirname, 'edge-api.js'), 'utf8')
   .replace(/^import .+;\r?\n/gm, '');
 let handler;
-vm.runInNewContext(source, {
-  Buffer, Response, Request, URL, Date, console,
-  createClient: () => ({ rpc: async (_name, args) => ({ data: args.p_limit !== 8, error: null }) }),
+const context = {
+  Buffer, Response, Request, URL, Date, console: { error() {} },
+  createClient: () => ({ rpc: async (name, args) => name === 'ara_record_message'
+    ? { error: new Error('storage unavailable') }
+    : { data: args.p_limit !== 8, error: null } }),
   createHash: crypto.createHash,
   createHmac: crypto.createHmac,
   randomBytes: crypto.randomBytes,
@@ -19,7 +21,8 @@ vm.runInNewContext(source, {
   timingSafeEqual: crypto.timingSafeEqual,
   fiscalProfile: () => null,
   Deno: { env: { get: () => '' }, serve: callback => { handler = callback; } }
-}, { filename: 'edge-api.js' });
+};
+vm.runInNewContext(source + '\nglobalThis.__edgeTest = { recordSent };', context, { filename: 'edge-api.js' });
 
 const demo = async question => {
   const response = await handler(new Request('https://example.test/functions/v1/ara-api/api/demo', {
@@ -50,4 +53,8 @@ test('production login enforces the email limit even when the IP limit passes', 
   }));
   assert.equal(response.status, 429);
   assert.equal(response.headers.get('retry-after'), '900');
+});
+
+test('a sent reply is not retried only because saving its history failed', async () => {
+  await assert.doesNotReject(context.__edgeTest.recordSent('ABCDEF01', '5511999999999', 'Olá!'));
 });

@@ -91,6 +91,10 @@ async function record(code, phone, direction, text) {
   const { error } = await supabase.rpc('ara_record_message', { p_code: code, p_phone: phone, p_direction: direction, p_text: text });
   if (error) throw error;
 }
+async function recordSent(code, phone, text) {
+  try { await record(code, phone, 'ara', text); }
+  catch (error) { console.error('Falha ao salvar resposta já enviada:', error.message); }
+}
 async function send(to, text, b, platform) {
   const token = b.plan === 'business' ? b.meta_access_token : platform.meta_access_token;
   const phoneId = b.plan === 'business' ? b.meta_phone_number_id : platform.meta_phone_number_id;
@@ -147,7 +151,7 @@ async function webhook(req, path, url) {
       if (own) {
         await record(own.code, message.from, 'cliente', text);
         const reply = /^(oi|ola|olá|bom dia|boa tarde|boa noite)[!. ]*$/i.test(text) ? (own.greeting || `Olá! Você está falando com ${own.business}. Como posso ajudar?`) : generateReply(text.slice(0,2000), own);
-        if (await send(message.from, reply, own, platform)) await record(own.code, message.from, 'ara', reply);
+        if (await send(message.from, reply, own, platform)) await recordSent(own.code, message.from, reply);
         continue;
       }
       const startCode = /^(?:INICIAR\s+)?([A-F0-9]{8})$/i.exec(text)?.[1]?.toUpperCase();
@@ -158,7 +162,7 @@ async function webhook(req, path, url) {
         if (error) throw error;
         await record(startCode, message.from, 'cliente', text);
         const greeting = selected.greeting || `Olá! Você está falando com ${selected.business}. Como posso ajudar?`;
-        if (await send(message.from, greeting, selected, platform)) await record(startCode, message.from, 'ara', greeting);
+        if (await send(message.from, greeting, selected, platform)) await recordSent(startCode, message.from, greeting);
         continue;
       }
       const active = await one('ara_chat_sessions','phone',message.from);
@@ -168,7 +172,7 @@ async function webhook(req, path, url) {
       await supabase.from('ara_chat_sessions').update({ last_at: new Date().toISOString() }).eq('phone', message.from);
       await record(selected.code, message.from, 'cliente', text);
       const reply = generateReply(text.slice(0,2000), selected);
-      if (await send(message.from, reply, selected, platform)) await record(selected.code, message.from, 'ara', reply);
+      if (await send(message.from, reply, selected, platform)) await recordSent(selected.code, message.from, reply);
       } catch (error) {
         await supabase.from('ara_seen_messages').delete().eq('message_id',message.id);
         throw error;
