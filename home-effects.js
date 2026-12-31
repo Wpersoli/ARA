@@ -24,7 +24,7 @@
   // follows the same object-position as banner-art at each responsive breakpoint.
   const points = [
     [[909,145,70],[813,560,65],[1435,277,120],[1931,437,62]],
-    [[190,255,130],[755,126,95],[834,346,105],[263,499,92]],
+    [[1190,255,100],[1770,120,85],[1830,345,95],[1270,490,75]],
     [[1034,337,105],[1190,260,105],[1356,193,105],[1600,332,240]]
   ];
   const hero = document.querySelector('.hero-carousel');
@@ -55,7 +55,7 @@
   });
   const mobile = matchMedia('(max-width:760px)');
   function alignOverlays() {
-    overlays.forEach((svg, index) => svg.setAttribute('preserveAspectRatio', mobile.matches ? `${index === 1 ? 'xMin' : 'xMax'}YMid slice` : 'xMidYMid slice'));
+    overlays.forEach((svg, index) => svg.setAttribute('preserveAspectRatio', mobile.matches ? `${'xMax'}YMid slice` : 'xMidYMid slice'));
   }
   mobile.addEventListener('change', alignOverlays); alignOverlays();
   const pause = hero.querySelector('[data-hero-pause]');

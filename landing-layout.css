@@ -223,7 +223,7 @@ body.home-page{
 /* Blend the artwork into the extended background only when side space exists. */
 @media(min-width:761px){
  .home-page .banner-hero .banner-slide-1{--stage-art:url('/assets/aha-banner-robot-v2.jpg')}
- .home-page .banner-hero .banner-slide-2{--stage-art:url('/assets/ara-banner-phone.jpg')}
+ .home-page .banner-hero .banner-slide-2{--stage-art:url('/assets/aha-banner-phone-right.jpg')}
  .home-page .banner-hero .banner-slide-3{--stage-art:url('/assets/ara-banner-orbit.jpg')}
  .home-page .banner-hero .banner-slide::before{
   display:block;position:absolute;inset:-40px;z-index:0;pointer-events:none;
@@ -242,4 +242,53 @@ body.home-page{
   -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%);
   mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%);
  }
+}
+
+/* One shared typographic grid for all three slides. */
+.home-page .banner-hero .banner-title{
+ font-family:Manrope,'DM Sans',Arial,sans-serif;
+ font-weight:800;font-style:italic;letter-spacing:-.055em;line-height:1.08;
+}
+.home-page .banner-hero .banner-description{
+ font-family:'DM Sans',Arial,sans-serif;font-weight:500;line-height:1.45;
+ margin:0;max-width:490px
+}
+.home-page .banner-hero .hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.home-page .banner-hero .hero-button{
+ font-family:'DM Sans',Arial,sans-serif;font-size:13px;font-weight:700;
+ min-height:44px;padding:8px 18px;gap:10px;justify-content:center;
+}
+.home-page .banner-hero .hero-button-primary{min-width:188px}
+.home-page .banner-hero .hero-button-secondary{min-width:116px}
+@media(min-width:761px){
+ .home-page .banner-hero .banner-slide .banner-content,
+ .home-page .banner-hero .banner-slide-2 .banner-content{
+  left:calc((100% - var(--hero-stage)) / 2);
+  width:calc(var(--hero-stage) * .48);
+  display:grid;align-content:center;align-items:start;justify-items:start;
+  grid-template-rows:auto auto auto;row-gap:clamp(14px,2.1vh,24px);
+  padding-left:clamp(24px,4vw,76px);padding-right:clamp(16px,2vw,32px)
+ }
+ .home-page .banner-hero .banner-title{
+  font-size:clamp(24px,min(3.05vw,7.6vh),54px);
+  min-height:2.16em;margin:0
+ }
+ .home-page .banner-hero .banner-description{
+  font-size:clamp(14px,min(1.25vw,3.2vh),20px);min-height:4.35em
+ }
+ .home-page .banner-hero .banner-slide-2 .banner-shade{
+  background:linear-gradient(90deg,#03291b55,transparent 62%)
+ }
+}
+@media(max-width:760px){
+ .home-page .banner-hero .banner-slide-2 .banner-art{object-position:100% center}
+ .home-page .banner-hero .banner-slide .banner-content,
+ .home-page .banner-hero .banner-slide-2 .banner-content{
+  display:grid;grid-template-rows:auto auto auto;align-content:center;
+  justify-items:center;row-gap:10px
+ }
+ .home-page .banner-hero .banner-title{font-size:clamp(26px,6.8vw,37px);min-height:2.16em;margin:0}
+ .home-page .banner-hero .banner-description{font-size:13px;min-height:5.8em}
+ .home-page .banner-hero .hero-actions{gap:8px}
+ .home-page .banner-hero .hero-button{min-width:0;flex:1;font-size:10px;padding:6px 8px;gap:5px;min-height:38px}
 }
