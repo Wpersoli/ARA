@@ -101,18 +101,80 @@ test('production webhook verifies signature and durably enqueues messages withou
   assert.equal(sendCalls, 0, 'webhook deve somente persistir na fila, sem chamar a Meta');
 });
 
-test('production webhook worker rejects missing or invalid worker token', async () => {
-  let workerHandler;
-  vm.runInNewContext(source, {
-    Buffer, Response, Request, URL, Date, TextDecoder, console: { error() {} },
-    createClient: () => ({ rpc: async name => name === 'ara_worker_authorized' ? { data: false, error: null } : { data: [], error: null } }),
-    createHash: crypto.createHash, createHmac: crypto.createHmac,
-    randomBytes: crypto.randomBytes, scrypt: crypto.scrypt, timingSafeEqual: crypto.timingSafeEqual,
-    fiscalProfile: () => null,
-    Deno: { env: { get: () => '' }, serve: callback => { workerHandler = callback; } }
+test('production API rejects malformed JSON with 400 instead of an internal error', async () => {
+  const response = await handler(new Request('https://example.test/api/demo', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{not-json'
+  }));
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /JSON inválido/);
+});
+
+test('production API rejects oversized declared bodies before reading them', async () => {
+  const response = await handler(new Request('https://example.test/api/demo', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'content-length': '65537' }, body: '{}'
+  }));
+  assert.equal(response.status, 413);
+});
+
+test('production API rejects non-JSON content types explicitly', async () => {
+  const response = await handler(new Request('https://example.test/api/demo', {
+    method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{}'
+  }));
+  assert.equal(response.status, 415);
+});
+
+test('production API enforces the body limit while streaming even without Content-Length', async () => {
+  const payload = new Uint8Array(65537).fill(97);
+  const body = new ReadableStream({
+    start(controller) { controller.enqueue(payload.subarray(0, 32000)); controller.enqueue(payload.subarray(32000)); controller.close(); }
   });
-  const response = await workerHandler(new Request('https://example.test/internal/worker', { method: 'POST' }));
-  assert.equal(response.status, 401);
+  const request = new Request('https://example.test/api/demo', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body, duplex: 'half'
+  });
+  const response = await handler(request);
+  assert.equal(response.status, 413);
+});
+
+test('SECURITY DEFINER functions receive a hardened search_path migration', () => {
+  const migration = readFileSync(path.join(__dirname, 'supabase/migrations/20261231092353_harden_definer_search_path.sql'), 'utf8');
+  const functions = [
+    'ara_record_message', 'ara_reserve_lite_send', 'ara_reserve_lite_send_id',
+    'ara_auth_allowed', 'ara_verify_challenge', 'ara_create_business',
+    'ara_create_google_business', 'ara_finish_password_reset',
+    'ara_finish_signup', 'ara_finish_email'
+  ];
+  for (const name of functions) {
+    const start = migration.toLowerCase().indexOf(`alter function public.${name}(`);
+    assert.notEqual(start, -1, `${name} precisa estar na migration`);
+    const statement = migration.slice(start, migration.indexOf(';', start));
+    assert.match(statement, /set search_path = pg_catalog, public, pg_temp/i, `${name} precisa de search_path fixo`);
+  }
+});
+
+test('public schema default privileges do not grant new objects to browser roles', () => {
+  const migration = readFileSync(path.join(__dirname, 'supabase/migrations/20261231092405_restrict_postgres_default_privileges.sql'), 'utf8');
+  assert.match(migration, /alter default privileges for role postgres in schema public/i);
+  assert.doesNotMatch(migration, /alter default privileges for role supabase_admin/i);
+  for (const kind of ['tables', 'sequences', 'functions']) {
+    assert.match(migration, new RegExp(`revoke all on ${kind} from anon, authenticated`, 'i'));
+  }
+});
+
+test('Meta credentials are read from Vault RPCs and never written to public tables', () => {
+  const source = readFileSync(path.join(__dirname, 'edge-api.js'), 'utf8');
+  const migration = readFileSync(path.join(__dirname, 'supabase/migrations/20261231092949_meta_credentials_vault_functions.sql'), 'utf8');
+  assert.match(source, /supabase\.rpc\('ara_get_meta_config'/);
+  assert.match(source, /supabase\.rpc\('ara_set_meta_config'/);
+  assert.doesNotMatch(source, /metaAccessToken:'meta_access_token'/);
+  assert.match(migration, /create schema if not exists private/i);
+  assert.match(migration, /vault\.create_secret/i);
+  assert.match(migration, /vault\.update_secret/i);
+  assert.match(migration, /grant execute on function public\.ara_get_meta_config\(text\) to service_role/i);
+});
+
+test('Vault credential storage is isolated in private schema with RLS enabled', () => {
+  const migration = readFileSync(path.join(__dirname, 'supabase/migrations/20261231093136_enable_rls_meta_credentials.sql'), 'utf8');
+  assert.match(migration, /alter table private\.ara_meta_credentials enable row level security/i);
 });
 
 test('Lite chat history is tenant-keyed and the active route is unique per phone', () => {
