@@ -152,7 +152,7 @@ async function send(to, text, b, platform) {
     reservation = data;
   }
   try {
-    const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${phoneId}/messages`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text } }) });
+    const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${phoneId}/messages`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body: text } }), signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`Meta respondeu ${response.status}: ${(await response.text()).slice(0,200)}`);
     return true;
   } catch (error) {
@@ -262,7 +262,7 @@ async function runWebhookWorker(req) {
   if (authError) throw authError;
   if (!authorized) return json({ error: 'Unauthorized' }, 401);
 
-  const { data: jobs, error: claimError } = await supabase.rpc('ara_worker_claim', { p_qty: 10 });
+  const { data: jobs, error: claimError } = await supabase.rpc('ara_worker_claim', { p_qty: 5 });
   if (claimError) throw claimError;
   let processed = 0, duplicates = 0, retried = 0, deadLettered = 0;
   for (const job of jobs || []) {
