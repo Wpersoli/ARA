@@ -4,7 +4,7 @@
   const widget = document.createElement('aside');
   widget.className = 'ara-assistant';
   widget.setAttribute('aria-label', 'Assistente do A-HA.');
-  widget.innerHTML = `<div class="ara-assistant-hint" id="ara-assistant-hint">Tire suas duvidas com nossa I.A</div>
+  widget.innerHTML = `<div class="ara-assistant-hint" id="ara-assistant-hint">Tire suas dúvidas com nosso assistente</div>
     <button class="ara-assistant-launch" type="button" aria-label="Abrir chat de dúvidas do A-HA." aria-describedby="ara-assistant-hint" aria-expanded="false" aria-controls="ara-assistant-panel"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.3 19.4L3 29l6.8-1.7A13 13 0 1 0 16 3Zm0 2.5a10.5 10.5 0 1 1-5.5 19.4l-.5-.3-3.5.9.9-3.4-.3-.5A10.5 10.5 0 0 1 16 5.5Z"/><path fill="currentColor" d="m11 9 2 4-1.3 1.5c1 2 2.5 3.5 4.6 4.4l1.4-1.6 4 1.8c.4 3-2 3.8-4 3-5-1.5-9-5.5-10-9-.4-2 .8-4 3.3-4.1Z"/></svg></button>
     <section class="ara-assistant-panel" id="ara-assistant-panel" role="dialog" aria-label="Converse com o A-HA." hidden>
       <header class="ara-assistant-head"><img src="/assets/aha-icon-on-dark.png" alt=""/><div><strong>A-HA. · Assistente</strong><small>Respostas sobre nosso serviço</small></div><button type="button" class="ara-assistant-close" aria-label="Fechar chat">×</button></header>
