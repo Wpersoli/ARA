@@ -12,7 +12,7 @@ As credenciais Meta são guardadas no Supabase Vault. As tabelas públicas não 
 
 ## Webhook e processamento assíncrono
 
-O webhook valida HMAC da Meta, valida o envelope e persiste cada mensagem na fila durável `pgmq` antes de responder 2xx. A inbox mantém checkpoints transacionais para registrar a mensagem recebida uma única vez e impedir reenvio automático quando o resultado externo é ambíguo. A inbox privada deduplica pelo `message_id`. Um worker autenticado por segredo do Vault é disparado a cada minuto pelo `pg_cron`, lê lotes de até dez mensagens e usa visibilidade inicial de 300 segundos.
+O webhook valida HMAC da Meta, valida o envelope e persiste cada mensagem na fila durável `pgmq` antes de responder 2xx. A inbox mantém checkpoints transacionais para registrar a mensagem recebida uma única vez e impedir reenvio automático quando o resultado externo é ambíguo. A inbox privada deduplica pelo `message_id`. Um worker autenticado por segredo do Vault é disparado a cada minuto pelo `pg_cron`, lê lotes de até cinco mensagens e usa visibilidade inicial de 300 segundos e timeout de 15 segundos por chamada Meta.
 
 Falhas recebem backoff exponencial de 300, 600, 1.200 e 2.400 segundos. Após cinco tentativas, a mensagem vai para a dead-letter queue (`ara_webhooks_dlq`). A limpeza diária remove inbox e arquivos processados após 30 dias e arquivos arquivados da DLQ após 90 dias. Mensagens ainda ativas na DLQ não são eliminadas automaticamente.
 
