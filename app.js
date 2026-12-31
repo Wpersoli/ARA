@@ -4,7 +4,7 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '
 app.innerHTML = `
 <div class="shell">
   <aside class="sidebar">
-    <div class="brand"><a href="/" aria-label="A-HA., início"><img class="aha-panel-logo" src="/assets/aha-logo-on-light.png" alt="A-HA. — Atendimento Humanizado e Automatizado" /></a></div>
+    <div class="brand"><a href="/" aria-label="A-HA., início"><img class="aha-panel-logo" src="/assets/aha-logo-on-dark.png" alt="A-HA. — Atendimento Humanizado e Automatizado" /></a></div>
     <nav class="nav" aria-label="Navegação"><a href="#inicio" class="active">⌂ &nbsp; Início</a><a href="#configurar">⚙ &nbsp; Configurar</a><a href="#testar">◯ &nbsp; Testar respostas</a><a href="#contatos">☷ &nbsp; Contatos</a><a href="#conexao">◎ &nbsp; Conexão</a><a href="#admin" id="admin-nav" hidden>◆ &nbsp; Administração</a></nav>
     <div class="side-help"><strong>Uma função, bem clara</strong>Respostas automáticas para clientes no WhatsApp.</div>
   </aside>
@@ -265,3 +265,21 @@ if (googleToken) {
   }).catch(error => { googleToken = ''; updateAuthMode(); document.querySelector('#auth-status').textContent = error.message; });
 }
 
+
+// Responsive panel navigation.
+const panelSidebar = document.querySelector('.sidebar');
+const panelMenu = panelSidebar.querySelector('.nav');
+const panelMenuButton = document.createElement('button');
+panelMenuButton.type = 'button';
+panelMenuButton.className = 'panel-menu-toggle';
+panelMenuButton.textContent = 'Menu ☰';
+panelMenuButton.setAttribute('aria-expanded', 'false');
+panelSidebar.insertBefore(panelMenuButton, panelMenu);
+function setPanelMenuOpen(open) {
+  panelSidebar.classList.toggle('menu-open', open);
+  panelMenuButton.setAttribute('aria-expanded', String(open));
+}
+panelMenuButton.addEventListener('click', () => setPanelMenuOpen(!panelSidebar.classList.contains('menu-open')));
+panelMenu.addEventListener('click', event => { if (event.target.closest('a')) setPanelMenuOpen(false); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') setPanelMenuOpen(false); });
+document.addEventListener('pointerdown', event => { if (!panelSidebar.contains(event.target)) setPanelMenuOpen(false); });
