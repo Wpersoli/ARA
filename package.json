@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build-static.js",
-    "test": "node --test smoke.test.js"
+    "test": "node --test smoke.test.js edge-api.test.js"
   },
   "engines": {
     "node": ">=24"

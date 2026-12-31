@@ -6,18 +6,18 @@ A home e o painel são arquivos estáticos publicados pela Vercel. A configuraç
 
 O plano Lite usa o número central e permite até 10 respostas por dia por negócio. Há um limite compartilhado de 900 envios em 31 dias para esse número. O plano Business usa o número e as credenciais Meta do cliente.
 
-O acesso por e-mail usa senha e código enviado por e-mail. O acesso Google usa o fluxo PKCE. As sessões do aplicativo são guardadas por cookie seguro com validade de sete dias. Os segredos Meta são guardados no banco e não são retornados ao navegador, mas ainda precisam de proteção adicional no armazenamento.
+O acesso por e-mail usa senha e código enviado por e-mail. A recuperação de senha envia outro código com validade de 10 minutos e até cinco tentativas. O acesso Google usa o fluxo PKCE. As sessões do aplicativo são guardadas por cookie seguro com validade de sete dias. Os segredos Meta são guardados no banco e não são retornados ao navegador, mas ainda precisam de proteção adicional no armazenamento.
 
 ## Desenvolvimento local
 
 Requer Node.js 24. Copie `.env.example` para `.env` e execute `node --env-file=.env server.js`. O servidor local usa arquivos e tem recursos antigos. Ele não reproduz integralmente o cadastro, autenticação e rotas da função de produção. Use a função `edge-api.js` para verificar comportamentos de produção.
 
-`npm run build` cria `dist/`. `npm test` executa um teste do servidor local. Ainda faltam testes automatizados da função de produção e do fluxo Google.
+`npm run build` cria `dist/` apenas com as imagens referenciadas nos arquivos públicos. `npm test` verifica o servidor local e exercita o roteador da função de produção sem acessar contas reais. O fluxo Google e as falhas de reentrega do webhook ainda precisam de testes automatizados.
 
 ## Banco de dados
 
-Os SQLs estão na raiz do projeto. A instalação inicial começa por `schema.sql`, seguida pelos arquivos de evolução conforme as dependências e os nomes de tabela. Arquivos existentes incluem `schema-followup.sql`, `schema-admin.sql`, `schema-index.sql`, `schema-fiscal.sql`, `schema-email-2fa.sql`, `schema-auth-rate-limit.sql`, `schema-user-onboarding.sql`, `schema-plan-request.sql` e `schema-lite-send-id.sql`. A função `ara_reserve_lite_send_id` é necessária para a versão atual do webhook. Ainda não há uma sequência de migrations versionadas em `supabase/`.
+Os SQLs estão na raiz do projeto. A instalação inicial começa por `schema.sql`, seguida pelos arquivos de evolução conforme as dependências e os nomes de tabela. Arquivos existentes incluem `schema-followup.sql`, `schema-admin.sql`, `schema-index.sql`, `schema-fiscal.sql`, `schema-email-2fa.sql`, `schema-auth-rate-limit.sql`, `schema-user-onboarding.sql`, `schema-plan-request.sql`, `schema-lite-send-id.sql` e `schema-password-reset.sql`. As funções `ara_reserve_lite_send_id` e `ara_finish_password_reset` são necessárias para a versão atual da API. Ainda não há uma sequência de migrations versionadas em `supabase/`.
 
 ## Pendências antes da comercialização
 
-São necessários recuperação de senha, política de privacidade com prazos de retenção, exclusão de conta, testes de falhas e reentregas do webhook, revisão do limite compartilhado do Lite e proteção adicional dos tokens Meta. O processamento do webhook ainda é síncrono. Revise as condições comerciais e a configuração da WhatsApp Business Platform antes de ativar um número.
+São necessários política de privacidade com prazos de retenção, exclusão de conta, testes de falhas e reentregas do webhook, revisão do limite compartilhado do Lite e proteção adicional dos tokens Meta. O processamento do webhook ainda é síncrono; uma falha de rede depois do aceite da Meta pode gerar resultado ambíguo e uma repetição. Revise as condições comerciais e a configuração da WhatsApp Business Platform antes de ativar um número.

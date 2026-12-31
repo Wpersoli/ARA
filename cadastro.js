@@ -1,5 +1,6 @@
 const registration = document.querySelector('#registration-form');
 const verification = document.querySelector('#verify-registration');
+document.querySelector('#registration-login').addEventListener('click', () => window.openAraLogin());
 let challenge = '';
 document.querySelector('#show-password').onchange = event => {
   for (const field of ['password','repeatPassword']) registration.elements[field].type = event.target.checked ? 'text' : 'password';
@@ -18,7 +19,6 @@ registration.onsubmit = async event => {
     status.textContent = 'Os e-mails e as senhas precisam coincidir.'; return;
   }
   data.phone = '+' + document.querySelector('#country-code').value + data.phone.replace(/\D/g,'');
-  data.business = data.legalName;
   status.textContent = 'Validando dados e enviando código...';
   const button = registration.querySelector('button[type=submit]'); button.disabled = true;
   try {

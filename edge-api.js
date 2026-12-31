@@ -287,6 +287,10 @@ async function api(req, path) {
   if (req.method === 'POST' && path === '/api/login') {
     const input = await readInput(req);
     const email = String(input.email || '').trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) return json({ error: 'Credenciais inválidas' }, 401);
+    const { data: emailAllowed, error: emailLimitError } = await supabase.rpc('ara_auth_allowed', { p_key: sha('login-email:' + email), p_limit: 8 });
+    if (emailLimitError) throw emailLimitError;
+    if (!emailAllowed) return json({ error: 'Tente novamente em 15 minutos.' }, 429, { 'retry-after': '900' });
     const selected = await one('ara_businesses','email',email);
     const password = String(input.password || '');
     const given = selected ? await hashPassword(password, selected.salt) : '';

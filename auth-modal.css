@@ -14,6 +14,7 @@
 .ara-login-dialog a{color:#91fa65;text-decoration:underline}
 @media(max-width:480px){.ara-login-dialog{padding:22px}}
 .registration{width:min(720px,calc(100% - 32px));margin:30px auto 60px}
+.registration-phone{display:flex;gap:8px}
 .registration header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
 .registration header button{border:1px solid #529967;background:#123d28;color:#a5ff73;border-radius:20px;padding:8px 18px}
 .registration h1{font-size:clamp(30px,6vw,48px);letter-spacing:-.05em;margin:6px 0}
