@@ -75,18 +75,17 @@ googleButton.addEventListener('click', event => {
   sessionStorage.setItem('aha-google-state', state);
   const redirect = new URL('/painel', location.origin);
   redirect.searchParams.set('google_state', state);
-  location.assign('https://cdmkzqvryqjqgwjcdnht.supabase.co/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirect.toString()));
+  window.ahaGoogleAuth.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:redirect.toString() } }).then(({ error }) => {
+    if (error) document.querySelector('#auth-status').textContent = error.message;
+  });
 });
 authForm.before(googleButton);
 let googleToken = '';
-const oauth = new URLSearchParams(location.hash.slice(1));
-if (oauth.has('access_token')) {
-  const expected = sessionStorage.getItem('aha-google-state');
-  const returned = new URLSearchParams(location.search).get('google_state');
-  sessionStorage.removeItem('aha-google-state');
-  if (expected && returned === expected) googleToken = oauth.get('access_token');
-  history.replaceState(null, '', '/painel' + (googleToken ? '#cadastro' : '#login'));
-}
+const googleCode = new URLSearchParams(location.search).get('code');
+const googleState = new URLSearchParams(location.search).get('google_state');
+const expectedGoogleState = sessionStorage.getItem('aha-google-state');
+sessionStorage.removeItem('aha-google-state');
+if (googleCode) history.replaceState(null, '', '/painel#cadastro');
 const authSwitch = document.createElement('a');
 authSwitch.className = 'muted';
 authForm.append(authSwitch);
@@ -266,7 +265,19 @@ document.querySelector('#try').addEventListener('click', async () => {
 });
 document.querySelector('#logout').addEventListener('click', async () => { await api('/api/logout', 'POST'); try { sessionStorage.removeItem('ara-assistant-history'); } catch {} location.reload(); });
 api('/api/me').then(result => { showAccount(result); const target = document.getElementById(location.hash.slice(1)); if (target) requestAnimationFrame(() => target.scrollIntoView()); }).catch(() => {});
-if (googleToken) {
+async function finishGoogle() {
+  if (!googleCode) return;
+  if (!expectedGoogleState || expectedGoogleState !== googleState) {
+    document.querySelector('#auth-status').textContent = 'Autenticação Google inválida. Tente novamente.';
+    return;
+  }
+  const { data, error } = await window.ahaGoogleAuth.auth.exchangeCodeForSession(googleCode);
+  if (error || !data.session?.access_token) {
+    document.querySelector('#auth-status').textContent = 'Não foi possível concluir o acesso Google.';
+    return;
+  }
+  googleToken = data.session.access_token;
+  updateAuthMode();
   api('/api/google', 'POST', { accessToken: googleToken }).then(result => {
     if (result.needsProfile) {
       authForm.elements.email.value = result.email;
@@ -275,3 +286,4 @@ if (googleToken) {
     } else { googleToken = ''; showAccount(result); }
   }).catch(error => { googleToken = ''; updateAuthMode(); document.querySelector('#auth-status').textContent = error.message; });
 }
+void finishGoogle();
