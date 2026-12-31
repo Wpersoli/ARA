@@ -55,3 +55,33 @@
 @media(prefers-reduced-motion:reduce){
   .ticker .ticker-track,.ticker .ticker-group:first-child{width:100%;min-width:0}
 }
+
+/* The ticker viewport follows the hero's inner lateral margins. */
+.home-page .ticker{
+  --ticker-inset:max(clamp(24px,4vw,76px),calc((100vw - min(100vw,calc(clamp(330px,calc(100svh - clamp(60px,6.2vw,82px) - 48px),650px) * 2.56))) / 2 + clamp(24px,4vw,76px)));
+  --ticker-span:calc(100vw - 2 * var(--ticker-inset));
+  mask-image:none;justify-content:center
+}
+.home-page .ticker-window{width:var(--ticker-span);overflow:hidden}
+.home-page .ticker .ticker-track{width:max-content;min-width:0;gap:0}
+.home-page .ticker .ticker-group{
+  width:var(--ticker-span);min-width:max-content;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:clamp(18px,2vw,36px);padding-inline:0 clamp(20px,2vw,36px)
+}
+.home-page .ticker .ticker-group span,.home-page .ticker .ticker-group b{flex:none}
+@media(max-width:760px){
+  .home-page .ticker{--ticker-inset:18px}
+  .home-page .ticker .ticker-group{width:max-content;gap:24px;padding-right:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page .ticker .ticker-track,.home-page .ticker .ticker-group:first-child{width:100%;min-width:0}
+}
+
+@media(max-width:760px){
+  .home-page .ticker .ticker-group{min-width:var(--ticker-span)}
+}
+
+.home-page .ticker:focus:not(:focus-visible):not(:hover):not(.is-paused) .ticker-track{
+  animation-play-state:running
+}
