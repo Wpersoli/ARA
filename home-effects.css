@@ -85,3 +85,72 @@
 .home-page .ticker:focus:not(:focus-visible):not(:hover):not(.is-paused) .ticker-track{
   animation-play-state:running
 }
+
+/* Letreiro contínuo em uma linha, em todas as larguras. */
+.home-page .ticker {
+  display:flex;
+  width:100%;
+  height:46px;
+  min-height:46px;
+  padding:0;
+  overflow:hidden;
+  justify-content:flex-start;
+  mask-image:none;
+}
+.home-page .ticker-window {
+  display:block;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+.home-page .ticker .ticker-track {
+  display:flex;
+  flex-flow:row nowrap;
+  align-items:center;
+  width:max-content;
+  min-width:max-content;
+  gap:0;
+  white-space:nowrap;
+  animation:ara-ticker-scroll 24s linear infinite;
+  will-change:transform;
+}
+.home-page .ticker .ticker-group {
+  display:flex;
+  flex-flow:row nowrap;
+  align-items:center;
+  justify-content:space-around;
+  flex:0 0 auto;
+  width:max-content;
+  min-width:100vw;
+  gap:clamp(18px, 3vw, 52px);
+  padding:0 clamp(18px, 4vw, 76px);
+  white-space:nowrap;
+}
+.home-page .ticker .ticker-group > * {
+  display:block;
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+@media(max-width:760px) {
+  .home-page .ticker { height:38px; min-height:38px; }
+  .home-page .ticker .ticker-group {
+    gap:18px;
+    padding-inline:18px;
+  }
+}
+@media(hover:hover) {
+  .home-page .ticker:hover .ticker-track { animation-play-state:paused; }
+}
+.home-page .ticker.is-paused .ticker-track,
+.home-page .ticker:focus-visible .ticker-track { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce) {
+  .home-page .ticker-window { overflow-x:auto; }
+  .home-page .ticker .ticker-track { animation:none; will-change:auto; }
+  .home-page .ticker .ticker-group[aria-hidden=true] { display:none; }
+}
+
+@media(hover:none) {
+  .home-page .ticker:not(.is-paused):not(:focus-visible) .ticker-track {
+    animation-play-state:running;
+  }
+}
