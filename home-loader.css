@@ -36,4 +36,13 @@ html.aha-loader-skip .aha-loader{display:none}
 @keyframes aha-particles{to{transform:translate3d(0,-12px,0);opacity:1}}
 @keyframes aha-shimmer{to{transform:translateX(100%)}}
 @media(max-width:420px){.aha-loader-card{padding:24px 20px;border-radius:20px}.aha-loader-radar{margin-block:10px}.aha-loader-footer{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.aha-loader *{animation:none!important}.aha-loader{transition-duration:.12s}.aha-loader-ring-one{opacity:.55}.aha-loader-ring-two{opacity:.28;transform:scale(1.55)}.aha-loader-ring-three{opacity:.12;transform:scale(2.15)}}
+@keyframes aha-calm-ring{0%,100%{opacity:.16}50%{opacity:.72}}
+@keyframes aha-calm-glow{0%,100%{opacity:.55}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .aha-loader *{animation:none!important}
+  .aha-loader{transition-duration:.12s}
+  .aha-loader .aha-loader-ring{animation:aha-calm-ring 2.4s ease-in-out infinite!important}
+  .aha-loader .aha-loader-ring-two{transform:scale(1.55);animation-delay:.8s!important}
+  .aha-loader .aha-loader-ring-three{transform:scale(2.15);animation-delay:1.6s!important}
+  .aha-loader .aha-loader-orbit,.aha-loader .aha-loader-core{animation:aha-calm-glow 2.4s ease-in-out infinite!important}
+}
