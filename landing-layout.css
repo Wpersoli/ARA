@@ -404,3 +404,36 @@ body.home-page{
  .home-page .banner-hero .hero-carousel-controls button {width:28px;height:34px}
  .home-page .banner-hero .hero-carousel-controls button[data-hero-slide] {width:24px}
 }
+
+/* Center the desktop composition on ultrawide screens. */
+@media(min-width:901px){
+ .home-page .banner-hero {
+  --hero-gutter:max(0px,calc((100% - 1440px)/2));
+  height:clamp(350px, min(38vw,547px),547px);
+ }
+ .home-page .banner-hero .banner-slide .banner-content {
+  left:var(--hero-gutter);
+  width:calc((100% - 2 * var(--hero-gutter)) * .48);
+  padding-left:clamp(24px,4vw,72px);
+  padding-right:20px;
+  grid-template-rows:22px clamp(66px,8vw,120px) clamp(60px,6.2vw,94px) 44px;
+ }
+ .home-page .banner-hero .banner-slide > .banner-art {
+  right:var(--hero-gutter);
+  width:min(calc((100% - 2 * var(--hero-gutter)) * .52),calc(clamp(350px, min(38vw,547px),547px) * 1.0172));
+  height:100%;
+  object-fit:contain;object-position:center;
+  mask-image:linear-gradient(to right,transparent 0%,#000 10%,#000 94%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 10%,#000 94%,transparent 100%);
+ }
+ .home-page .banner-hero .banner-slide > .banner-shade {
+  background:none;
+ }
+}
+
+/* Fade the extended background at its join with the original artwork. */
+.home-page .banner-hero .banner-slide-2 > .banner-art,
+.home-page .banner-hero .banner-slide-3 > .banner-art {
+ mask-image:linear-gradient(to right,transparent 0%,transparent 13%,#000 32%,#000 94%,transparent 100%);
+ -webkit-mask-image:linear-gradient(to right,transparent 0%,transparent 13%,#000 32%,#000 94%,transparent 100%);
+}
