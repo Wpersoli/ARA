@@ -763,3 +763,12 @@ body.home-page{
   min-height:0;
  }
 }
+
+/* Balance mobile CTA spacing and cover the viewport rounding gap. */
+@media(max-width:760px){
+ .home-page .banner-hero .banner-slide .banner-content {
+  min-height:calc(100svh - 64px - 40px - clamp(220px,43svh,330px));
+  padding-bottom:30px;
+ }
+ .home-page .banner-hero .hero-actions {transform:translateY(-4px)}
+}
