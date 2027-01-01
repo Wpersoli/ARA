@@ -677,3 +677,13 @@ body.home-page{
   padding-top:12px;padding-bottom:12px;
  }
 }
+
+/* Enlarge desktop artwork uniformly while preserving its native aspect ratio. */
+@media(min-width:901px){
+ .home-page .banner-hero .banner-slide > .banner-art {
+  width:calc(var(--hero-stage-height) * 1.2 * 1.0172);
+  height:calc(var(--hero-stage-height) * 1.2);
+  top:50%;bottom:auto;transform:translateY(-50%);
+  object-fit:contain;object-position:center;
+ }
+}
