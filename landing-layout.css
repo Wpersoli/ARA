@@ -655,3 +655,14 @@ body.home-page{
   grid-area:auto;align-self:start;margin:0;padding:0;transform:none;
  }
 }
+
+/* Use the full shared column instead of centering intrinsic text widths. */
+@media(min-width:901px){
+ .home-page .banner-hero .banner-slide .banner-content {
+  left:var(--hero-gutter);margin:0;
+  width:calc((100% - 2 * var(--hero-gutter)) * .48);
+  padding-left:clamp(24px,4vw,72px);padding-right:20px;
+  grid-template-columns:minmax(0,1fr);justify-content:stretch;
+  justify-items:start;box-sizing:border-box;
+ }
+}
