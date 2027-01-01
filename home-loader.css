@@ -46,3 +46,10 @@ html.aha-loader-skip .aha-loader{display:none}
   .aha-loader .aha-loader-ring-three{transform:scale(2.15);animation-delay:1.6s!important}
   .aha-loader .aha-loader-orbit,.aha-loader .aha-loader-core{animation:aha-calm-glow 2.4s ease-in-out infinite!important}
 }
+
+.aha-loader{background:radial-gradient(ellipse at 90% 0%,#10382e,transparent 42%),radial-gradient(ellipse at 0% 100%,#103529,transparent 38%),#050d16}
+.aha-loader-waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 8px #16eb9580);animation:aha-wave-drift 6s ease-in-out infinite alternate}
+@keyframes aha-wave-drift{to{transform:translate3d(-2%,1.5%,0) scale(1.04);opacity:.75}}
+.aha-loader-card{background:rgba(9,27,23,.86);border-color:#4aebac65;box-shadow:0 0 3px #55f9af80,0 0 30px #16d58930,0 20px 70px #0008}
+.aha-loader-brand img{width:min(100%,360px)}
+@media(prefers-reduced-motion:reduce){.aha-loader-waves{animation:none!important}}
