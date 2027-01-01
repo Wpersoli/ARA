@@ -729,3 +729,16 @@ body.home-page{
   max-width:100%;margin-inline:auto;
  }
 }
+
+/* Fill the mobile artwork stage while cropping only its decorative margins. */
+@media(max-width:760px){
+ .home-page .banner-hero .banner-slide > .banner-art {
+  width:100%;max-width:100%;
+  height:clamp(220px,43svh,330px);
+  object-fit:cover;object-position:center;
+ }
+ .home-page .banner-hero .banner-slide .banner-content {
+  padding-bottom:10px;
+ }
+ .home-page .landing-problem {padding-top:24px}
+}
