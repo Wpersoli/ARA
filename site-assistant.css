@@ -33,3 +33,12 @@
  .ara-assistant-panel {bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px));max-height:calc(100dvh - 82px)}
  .ara-assistant-panel input {font-size:16px}
 }
+
+/* Follow the visual viewport when a mobile keyboard opens. */
+@media(max-width:480px){
+ .ara-assistant {bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--assistant-keyboard,0px))}
+ .ara-assistant-panel {
+  bottom:calc(max(64px,env(safe-area-inset-bottom) + 56px) + var(--assistant-keyboard,0px));
+  max-height:calc(var(--assistant-visible-height,100dvh) - 82px);
+ }
+}

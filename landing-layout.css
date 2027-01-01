@@ -481,3 +481,6 @@ body.home-page{
  .home-page .landing-heading h2 {line-height:1.18}
  .home-page .landing-section {scroll-margin-top:80px}
 }
+
+/* Clip decorative motion at the page edge. */
+.home-page {overflow-x:clip}

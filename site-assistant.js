@@ -111,3 +111,15 @@
   } catch { messages = []; log.replaceChildren(); }
   if (!messages.length) addMessage('Olá! Sou o assistente do A-HA. Posso ajudar com planos, cadastro e atendimento automático no WhatsApp. O que você gostaria de saber?', 'bot');
 })();
+
+if (window.visualViewport) {
+  const viewport = window.visualViewport;
+  const updateAssistantViewport = () => {
+    const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+    document.documentElement.style.setProperty('--assistant-keyboard', keyboard + 'px');
+    document.documentElement.style.setProperty('--assistant-visible-height', viewport.height + 'px');
+  };
+  viewport.addEventListener('resize', updateAssistantViewport);
+  viewport.addEventListener('scroll', updateAssistantViewport);
+  updateAssistantViewport();
+}
