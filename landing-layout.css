@@ -553,3 +553,89 @@ body.home-page{
 @media(min-width:901px) and (max-width:1150px){
  .home-page .banner-hero .hero-edge-control {top:auto;bottom:12px;transform:none}
 }
+
+/* Home typography and interactive controls */
+.home-page {
+ --type-sans:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ --text-strong:#14232d;
+ --text-muted:#42565e;
+ --brand-action:#10d876;
+ --brand-ink:#075e3d;
+ font-family:var(--type-sans);
+}
+.home-page .site-header .site-nav a {
+ font-family:var(--type-sans);font-weight:650;
+}
+@media(min-width:1101px){
+ .home-page .site-header .site-nav {font-size:clamp(15px,1.05vw,17px);gap:clamp(12px,1.25vw,22px)}
+}
+.home-page .site-nav a:focus-visible,
+.home-page .hero-button:focus-visible,
+.home-page .button:focus-visible,
+.home-page .nav-cta:focus-visible,
+.home-page .nav-login:focus-visible,
+.home-page .hero-edge-control:focus-visible {
+ outline:3px solid #087747;outline-offset:3px;
+}
+.home-page .banner-hero .banner-title,
+.home-page .landing-heading h2,
+.home-page .landing-pillars h2,
+.home-page .final-cta h2,
+.home-page .landing-card h3,
+.home-page .landing-step h3,
+.home-page .plan-card h3 {
+ font-family:var(--type-sans);font-weight:750;letter-spacing:-.045em;
+}
+.home-page .banner-hero .banner-title {font-weight:800;letter-spacing:-.055em}
+.home-page .banner-hero .banner-description,
+.home-page .landing-card p,
+.home-page .landing-step p,
+.home-page .plan-card p,
+.home-page .faq-list details p {
+ font-family:var(--type-sans);line-height:1.55;
+}
+.home-page .landing-card p,
+.home-page .landing-step p,
+.home-page .plans-section .plan-card:not(.plan-business) p,
+.home-page .faq-list details p {color:var(--text-muted)}
+.home-page .landing-heading h2,
+.home-page .landing-card h3,
+.home-page .landing-step h3 {color:var(--text-strong)}
+.home-page .landing-practice .landing-heading h2,
+.home-page .landing-practice .landing-card h3 {color:#f4fff8}
+.home-page .hero-button,
+.home-page .nav-actions a,
+.home-page .landing-section .button,
+.home-page .final-cta .button {
+ min-height:44px;box-sizing:border-box;
+ font-family:var(--type-sans);font-weight:700;
+ transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+.home-page .hero-button-primary,
+.home-page .plans-section .plan-card .button {background:var(--brand-action);color:#062b1c}
+.home-page .hero-button-primary:hover,
+.home-page .plans-section .plan-card .button:hover {background:#35e78e;box-shadow:0 5px 16px #0cbf6930}
+.home-page .landing-tag {color:var(--brand-ink);font-weight:700}
+.home-page .faq-list summary {font-family:var(--type-sans);font-weight:650}
+@media(max-width:760px){
+ .home-page .banner-hero .banner-description,
+ .home-page .landing-card p,
+ .home-page .landing-step p,
+ .home-page .plan-card p,
+ .home-page .faq-list details p {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-page .hero-button,.home-page .nav-actions a,
+ .home-page .landing-section .button,.home-page .final-cta .button {transition:none}
+}
+
+.home-page .banner-hero .banner-title {font-weight:700}
+@media(min-width:901px) and (max-width:1300px){
+ .home-page .banner-hero .hero-edge-control {top:auto;bottom:12px;transform:none}
+}
+@media(max-width:360px){
+ .home-page .site-header .nav-wrap {gap:4px}
+ .home-page .site-header .aha-header-logo img {width:90px;max-width:90px}
+ .home-page .site-header .nav-actions {gap:4px}
+ .home-page .site-header .nav-cta,.home-page .site-header .nav-login {padding-inline:6px}
+}
