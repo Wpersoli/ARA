@@ -11,7 +11,7 @@
       <p class="ara-assistant-disclosure">Assistente automático baseado no site. Sem IA generativa conectada. Não envie senhas ou códigos.</p>
       <div class="ara-assistant-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Mensagens da conversa"></div>
       <div class="ara-assistant-typing" role="status" hidden><span></span><span></span><span></span> A-HA. está preparando a resposta…</div>
-      <div class="ara-assistant-suggestions"><button type="button">Comparar planos</button><button type="button">Como começar?</button><button type="button">Que horas são?</button></div>
+      <div class="ara-assistant-suggestions"><button type="button">Qual plano é ideal?</button><button type="button">Quanto custa?</button><button type="button">Como contratar?</button></div>
       <form class="ara-assistant-form"><label class="ara-assistant-sr" for="ara-assistant-question">Sua pergunta</label><input id="ara-assistant-question" placeholder="Digite sua dúvida…" maxlength="1200" autocomplete="off" required/><button type="submit" aria-label="Enviar pergunta">➤</button></form>
       <div class="ara-assistant-foot">Chat no site · Não envia mensagens pelo WhatsApp</div>
     </section>`;
@@ -123,3 +123,4 @@ if (window.visualViewport) {
   viewport.addEventListener('scroll', updateAssistantViewport);
   updateAssistantViewport();
 }
+

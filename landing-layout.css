@@ -484,3 +484,36 @@ body.home-page{
 
 /* Clip decorative motion at the page edge. */
 .home-page {overflow-x:clip}
+
+/* Feather artwork into the stage without changing its aspect ratio. */
+.home-page .banner-hero .banner-slide {
+ background:radial-gradient(ellipse at 76% 48%,#12382b 0%,var(--hero-bg) 63%);
+}
+.home-page .banner-hero .banner-slide > .banner-art {
+ mask-image:linear-gradient(to right,transparent 0%,#000 24%,#000 87%,transparent 100%),
+            linear-gradient(to bottom,transparent 0%,#000 12%,#000 86%,transparent 100%);
+ mask-composite:intersect;
+ -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 24%,#000 87%,transparent 100%),
+            linear-gradient(to bottom,transparent 0%,#000 12%,#000 86%,transparent 100%);
+ -webkit-mask-composite:source-in;
+}
+.home-page .banner-hero .hero-edge-control {
+ position:absolute;top:50%;transform:translateY(-50%);z-index:12;
+ display:grid;place-items:center;width:44px;height:44px;padding:0;
+ border:1px solid #9debc44d;border-radius:50%;background:#071d17b3;
+ color:#e8fff3;font:400 32px/1 Arial,sans-serif;cursor:pointer;
+ transition:background .2s,border-color .2s,opacity .2s;opacity:.7;
+}
+.home-page .banner-hero .hero-edge-prev {left:clamp(10px,2vw,32px)}
+.home-page .banner-hero .hero-edge-next {right:clamp(10px,2vw,32px)}
+.home-page .banner-hero .hero-edge-control:hover,
+.home-page .banner-hero .hero-edge-control:focus-visible {
+ opacity:1;background:#0d5034;border-color:#42e89b;
+}
+.home-page .banner-hero .hero-carousel-controls {gap:2px}
+@media(max-width:900px){
+ .home-page .banner-hero .hero-edge-control {top:min(150px,38vw);width:38px;height:38px;font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-page .banner-hero .hero-edge-control {transition:none}
+}
