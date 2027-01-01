@@ -8,8 +8,8 @@ html.aha-loader-skip .aha-loader{display:none}
 .aha-loader-ribbon{inset:auto -20%;width:140%;height:18%;border-radius:50%;filter:blur(48px);opacity:.3;transform:rotate(-12deg);background:linear-gradient(90deg,transparent,#0fd980,#0da5a0,transparent);animation:aha-ribbon 10s ease-in-out infinite alternate}
 .aha-loader-ribbon-one{top:14%}.aha-loader-ribbon-two{bottom:10%;animation-delay:-5s;transform:rotate(13deg);opacity:.18}
 .aha-loader-card{position:relative;z-index:1;width:min(440px,calc(100vw - 32px));padding:clamp(24px,5vw,36px);border:1px solid #35ef9b40;border-radius:24px;background:rgba(10,24,21,.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 22px 80px #0009,0 0 45px #10d87618;text-align:center}
-.aha-loader-brand{margin:0;font-size:clamp(35px,8vw,50px);font-weight:900;line-height:1;letter-spacing:-.07em}.aha-loader-brand span{color:#34f596}
-.aha-loader-subtitle{margin:9px 0 0;font-size:clamp(12px,3vw,15px);font-weight:700;line-height:1.4;color:#e0f6ea}
+.aha-loader-brand{margin:0;line-height:0}
+.aha-loader-brand img{display:block;width:min(100%,360px);height:auto;margin-inline:auto;object-fit:contain}
 .aha-loader-url{display:inline-block;margin:10px 0 4px;padding:5px 12px;border:1px solid #40ef9e27;border-radius:100px;color:#9dbaa9;font-size:11px;letter-spacing:.04em}
 .aha-loader-radar{position:relative;width:clamp(182px,47vw,228px);height:clamp(182px,47vw,228px);margin:13px auto 14px;display:grid;place-items:center}
 .aha-loader-ring,.aha-loader-orbit,.aha-loader-core{position:absolute;border-radius:50%}
