@@ -687,3 +687,11 @@ body.home-page{
   object-fit:contain;object-position:center;
  }
 }
+
+/* Match the phone illustration's visual presence to the desktop reference. */
+@media(min-width:901px){
+ .home-page .banner-hero .banner-slide-2 > .banner-art {
+  width:calc(var(--hero-stage-height) * 1.34 * 1.0172);
+  height:calc(var(--hero-stage-height) * 1.34);
+ }
+}
