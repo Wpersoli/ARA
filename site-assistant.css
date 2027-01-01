@@ -21,3 +21,15 @@
 @media(max-width:480px){.ara-assistant{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.ara-assistant-launch{width:54px;height:54px}.ara-assistant-panel{position:fixed;right:12px;left:12px;bottom:max(78px,calc(env(safe-area-inset-bottom) + 66px));width:auto;height:min(560px,calc(100dvh - 96px));border-radius:16px}.ara-assistant-hint{right:66px;width:205px}.ara-assistant-head{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){.ara-assistant *{animation:none!important;transition:none!important}}
 @media(max-width:480px){.ara-assistant-top{width:48px;height:48px;right:3px;bottom:68px}.ara-assistant-top svg{width:26px;height:26px}}
+
+/* Keep controls inside the visible viewport, including on short screens. */
+.ara-assistant-panel {max-height:calc(100dvh - 110px)}
+.ara-assistant :is(button,input):focus-visible {outline:3px solid #087c44;outline-offset:2px}
+@media(max-width:480px){
+ .ara-assistant {right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
+ .ara-assistant-launch {width:48px;height:48px}
+ .ara-assistant-launch svg {width:30px;height:30px}
+ .ara-assistant-top {width:44px;height:44px;bottom:58px;right:2px}
+ .ara-assistant-panel {bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px));max-height:calc(100dvh - 82px)}
+ .ara-assistant-panel input {font-size:16px}
+}

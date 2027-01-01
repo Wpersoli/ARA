@@ -84,3 +84,15 @@ body:has(.shell){overflow:hidden}
 .profile-main>form h2{font-size:21px;margin:0;color:#111b21}
 .profile-main #avatar-preview{border-radius:50%;object-fit:cover}
 .profile-main .show-password{display:flex;align-items:center;gap:8px;color:#445058}
+
+/* Registration steps enhance the existing form without changing the API. */
+.registration .registration-progress {margin:16px 0 20px;color:#087447;font-weight:700;font-size:14px}
+.registration .registration-progress progress {display:block;width:100%;height:8px;margin-top:8px;accent-color:#00c853}
+.registration .registration-step-actions {display:flex;gap:12px;align-items:center;margin-top:16px}
+.registration [hidden] {display:none!important}
+.registration .field input,.registration .field select {min-height:44px;font-size:16px}
+.registration .registration-step-actions button {min-height:44px}
+@media(max-width:600px){
+ .registration .registration-step-actions {flex-wrap:wrap}
+ .registration .registration-step-actions button {flex:1}
+}

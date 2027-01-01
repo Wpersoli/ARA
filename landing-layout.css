@@ -437,3 +437,47 @@ body.home-page{
  mask-image:linear-gradient(to right,transparent 0%,transparent 13%,#000 32%,#000 94%,transparent 100%);
  -webkit-mask-image:linear-gradient(to right,transparent 0%,transparent 13%,#000 32%,#000 94%,transparent 100%);
 }
+
+/* Readable type and touch targets across the landing page. */
+.home-page {--readable-text:#465b63}
+.home-page .banner-description,.home-page .section-intro,
+.home-page .problem-card p,.home-page .segment-card p {line-height:1.55}
+.home-page :is(a,button,summary):focus-visible {outline:3px solid #07834d;outline-offset:3px}
+.home-page #duvidas summary {min-height:48px;cursor:pointer}
+.home-page #duvidas details {transition:border-color .2s,background-color .2s}
+@media(min-width:901px){
+ .home-page .banner-hero .banner-description {font-size:clamp(16px,1.3vw,20px)}
+}
+@media(max-width:900px){
+ .home-page .banner-hero .banner-slide > .banner-art {
+  max-width:360px;max-height:300px;width:auto;max-width:min(100%,360px);
+  aspect-ratio:769/756;object-fit:contain;
+ }
+ .home-page .banner-hero .banner-description {font-size:16px;min-height:4.65em}
+ .home-page .banner-hero .banner-content {padding-top:12px}
+ .home-page .site-nav a {min-height:44px;display:flex;align-items:center}
+ .home-page .menu-toggle {min-width:44px;min-height:44px}
+}
+@media(max-width:400px){
+ .home-page .banner-hero .banner-description {min-height:6.2em}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-page #duvidas details {transition:none}
+}
+
+.home-page .landing-grid > .landing-card,
+.home-page .plan-grid > .plan-card {height:100%;box-sizing:border-box}
+.home-page .landing-card p,.home-page .plan-card p {
+ color:#465b63;line-height:1.55;font-size:16px
+}
+.home-page .landing-practice p,.home-page .landing-practice .landing-card p {color:#d7e6e3}
+.home-page .plan-card {display:flex;flex-direction:column;align-items:stretch}
+.home-page .plan-card .button {margin-top:auto;min-height:44px}
+.home-page .faq-list summary {min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-page .faq-list details {border-color:#c6d4cf}
+.home-page .faq-list details[open] summary {color:#087447}
+@media(max-width:600px){
+ .home-page .landing-card p,.home-page .plan-card p {font-size:16px}
+ .home-page .landing-heading h2 {line-height:1.18}
+ .home-page .landing-section {scroll-margin-top:80px}
+}
