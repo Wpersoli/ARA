@@ -1,66 +1,56 @@
-const revealItems = document.querySelectorAll('.reveal');
-// Five-second fade through black; slide changes occur ten seconds apart.
+// Carousel with side navigation and a fade through black.
 (() => {
   const carousel = document.querySelector('.hero-carousel');
   if (!carousel) return;
   const slides = [...carousel.querySelectorAll('.hero-slide')];
-  const selectors = [...carousel.querySelectorAll('[data-hero-slide]')];
-  const pauseButton = carousel.querySelector('[data-hero-pause]');
   const shade = document.createElement('div');
-  shade.className = 'hero-dark-mist'; shade.setAttribute('aria-hidden', 'true');
+  shade.className = 'hero-dark-mist'; shade.setAttribute('aria-hidden','true');
   carousel.append(shade);
-  let current = 0, timer, animation, sequence = 0, paused = false;
-  function schedule(delay = 10000) {
-    clearTimeout(timer);
-    if (!paused && !document.hidden) timer = setTimeout(() => show(current + 1), delay);
-  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0, timer, animation, sequence = 0;
   function activate(index) {
     current = index;
-    slides.forEach((slide, i) => {
-      slide.classList.toggle('is-active', i === current);
-      slide.setAttribute('aria-hidden', String(i !== current));
+    slides.forEach((slide,i) => {
+      slide.classList.toggle('is-active',i === current);
+      slide.setAttribute('aria-hidden',String(i !== current));
       slide.inert = i !== current;
-      selectors[i].setAttribute('aria-pressed', String(i === current));
     });
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!document.hidden && !reduced.matches) timer = setTimeout(() => show(current + 1),10000);
   }
   async function show(index) {
     const next = (index + slides.length) % slides.length;
-    if (next === current && !animation) return;
     const run = ++sequence;
     animation?.cancel(); shade.style.opacity = '0';
+    if (reduced.matches) { activate(next); schedule(); return; }
     schedule();
     try {
-      animation = shade.animate([{opacity:0},{opacity:1}], {duration:2500,easing:'linear',fill:'forwards'});
+      animation = shade.animate([{opacity:0},{opacity:1}],{duration:2500,easing:'linear',fill:'forwards'});
       await animation.finished;
       if (run !== sequence) return;
-      shade.style.opacity = '1'; animation.cancel();
-      activate(next);
-      animation = shade.animate([{opacity:1},{opacity:0}], {duration:2500,easing:'linear',fill:'forwards'});
+      shade.style.opacity = '1'; animation.cancel(); activate(next);
+      animation = shade.animate([{opacity:1},{opacity:0}],{duration:2500,easing:'linear',fill:'forwards'});
       await animation.finished;
       if (run !== sequence) return;
       shade.style.opacity = '0'; animation.cancel(); animation = null;
-    } catch { /* A new selection can replace an in-progress transition. */ }
+    } catch { /* A newer selection superseded this transition. */ }
   }
-  function syncPlayback() {
-    pauseButton.setAttribute('aria-pressed', String(paused));
-    pauseButton.setAttribute('aria-label', paused ? 'Retomar rotação automática' : 'Pausar rotação automática');
-    pauseButton.textContent = paused ? '▶' : 'Ⅱ';
-    if (animation) { if (paused || document.hidden) animation.pause(); else animation.play(); }
-    schedule();
-  }
-  selectors.forEach((button, index) => button.addEventListener('click', () => show(index)));
   carousel.querySelector('[data-hero-prev]').addEventListener('click', () => show(current - 1));
   carousel.querySelector('[data-hero-next]').addEventListener('click', () => show(current + 1));
-  pauseButton.addEventListener('click', () => { paused = !paused; syncPlayback(); });
   carousel.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault(); show(current + (event.key === 'ArrowRight' ? 1 : -1));
     }
   });
-  document.addEventListener('visibilitychange', syncPlayback);
-  activate(0); schedule(7500);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(timer); animation?.pause(); }
+    else { animation?.play(); schedule(); }
+  });
+  reduced.addEventListener('change',schedule);
+  activate(0); schedule();
 })();
-
 document.querySelectorAll('.nav-cta, .plan-card a[href="/painel"]').forEach(link => { link.href = '/cadastro'; });
 const ticker = document.querySelector('.ticker');
 if (ticker) {
@@ -100,3 +90,4 @@ menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => 
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-label', 'Abrir menu');
 }));
+

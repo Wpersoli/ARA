@@ -517,3 +517,12 @@ body.home-page{
 @media(prefers-reduced-motion:reduce){
  .home-page .banner-hero .hero-edge-control {transition:none}
 }
+
+/* The carousel uses only the side arrows; reclaim the former control space. */
+@media(min-width:901px){
+ .home-page .banner-hero .banner-slide .banner-content {padding-bottom:12px}
+}
+@media(max-width:900px){
+ .home-page .banner-hero .banner-slide .banner-content {padding-bottom:22px}
+}
+.home-page .banner-hero .hero-carousel-controls {display:none}
