@@ -526,3 +526,30 @@ body.home-page{
  .home-page .banner-hero .banner-slide .banner-content {padding-bottom:22px}
 }
 .home-page .banner-hero .hero-carousel-controls {display:none}
+
+/* Scale the illustrations proportionally within the responsive stage. */
+@media(min-width:901px){
+ .home-page .banner-hero {
+  --hero-stage-height:clamp(390px,43vw,640px);
+  height:var(--hero-stage-height);
+ }
+ .home-page .banner-hero .banner-slide > .banner-art {
+  width:min(calc((100% - 2 * var(--hero-gutter)) * .52),calc(var(--hero-stage-height) * 1.0172));
+  height:100%;max-width:none;max-height:none;
+  object-fit:contain;object-position:center;
+ }
+}
+@media(max-width:900px){
+ .home-page .banner-hero .banner-slide > .banner-art {
+  width:min(100%,480px);height:auto;max-width:480px;max-height:none;
+  aspect-ratio:769/756;object-fit:contain;
+ }
+}
+@media(max-width:760px){
+ .home-page .banner-hero .hero-edge-control {top:clamp(120px,48vw,230px)}
+}
+
+/* Keep carousel arrows clear of copy on compact desktop layouts. */
+@media(min-width:901px) and (max-width:1150px){
+ .home-page .banner-hero .hero-edge-control {top:auto;bottom:12px;transform:none}
+}
