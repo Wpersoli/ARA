@@ -772,3 +772,23 @@ body.home-page{
  }
  .home-page .banner-hero .hero-actions {transform:translateY(-4px)}
 }
+
+/* Desktop copy shares the header's left edge and reserves two full title lines. */
+@media(min-width:901px){
+ .home-page .banner-hero {
+  --hero-copy-edge:max(var(--home-gutter),calc((100% - var(--home-max)) / 2));
+  --hero-copy-title-size:clamp(28px,3.05vw,54px);
+ }
+ .home-page .banner-hero .banner-slide .banner-content {
+  left:var(--hero-copy-edge);
+  width:min(620px,calc((100% - 2 * var(--hero-copy-edge)) * .52));
+  padding:12px 0;
+  grid-template-rows:22px calc(var(--hero-copy-title-size) * 2.16) 100px 44px;
+  gap:16px;align-content:center;
+ }
+ .home-page .banner-hero .banner-slide .banner-title {
+  font-size:var(--hero-copy-title-size);line-height:1.08;
+  width:100%;max-width:none;min-height:0;
+ }
+ .home-page .banner-hero .banner-slide .banner-description {max-width:100%}
+}
