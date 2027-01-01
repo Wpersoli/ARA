@@ -361,3 +361,46 @@ body.home-page{
  .home-page .banner-hero .hero-actions {width:100%;gap:8px}
  .home-page .banner-hero .hero-button {min-width:0;flex:1;font-size:12px;padding:8px 6px;min-height:44px}
 }
+
+/* Tablet widths need room for both copy and artwork. */
+@media (min-width:761px) and (max-width:900px) {
+ .home-page .banner-hero {height:auto;min-height:0}
+ .home-page .banner-hero .banner-slide {position:absolute}
+ .home-page .banner-hero .banner-slide.is-active {position:relative;display:block}
+ .home-page .banner-hero .banner-slide > .banner-art {
+  position:relative;left:auto;right:auto;top:auto;display:block;
+  width:100%;max-width:440px;height:auto;margin:0 auto;
+  object-fit:contain;aspect-ratio:769/756;
+ }
+ .home-page .banner-hero .banner-slide > .banner-shade {display:none}
+ .home-page .banner-hero .banner-slide .banner-content {
+  position:relative;left:auto;top:auto;width:100%;height:auto;
+  padding:16px max(24px,calc((100% - 640px)/2)) 60px;
+  grid-template-rows:auto auto auto 44px;gap:10px;
+ }
+ .home-page .banner-hero .banner-title {font-size:36px}
+ .home-page .banner-hero .banner-description {font-size:17px}
+}
+
+@media(min-width:901px){
+ .home-page .banner-hero .banner-slide > .banner-art {
+  width:min(54%,calc(clamp(350px,38vw,650px) * 1.0172));
+  mask-image:linear-gradient(to right,transparent,#000 9%);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 9%);
+ }
+}
+@media(max-width:360px){
+ .home-page .banner-hero .hero-button {
+  font-size:10px;padding:6px 4px;gap:3px;white-space:normal;text-align:center;
+ }
+}
+
+@media(max-width:900px){
+ .home-page .banner-hero .banner-title {min-height:2.16em}
+ .home-page .banner-hero .banner-description {min-height:4.35em}
+}
+@media(max-width:400px){
+ .home-page .banner-hero .banner-description {min-height:5.8em}
+ .home-page .banner-hero .hero-carousel-controls button {width:28px;height:34px}
+ .home-page .banner-hero .hero-carousel-controls button[data-hero-slide] {width:24px}
+}
