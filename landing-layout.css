@@ -742,3 +742,24 @@ body.home-page{
  }
  .home-page .landing-problem {padding-top:24px}
 }
+
+/* Keep desktop composition comfortably inside the page edges. */
+@media(min-width:901px){
+ .home-page .banner-hero {--hero-gutter:max(28px,calc((100% - 1280px)/2))}
+ .home-page .banner-hero .banner-slide > .banner-art {
+  right:calc(var(--hero-gutter) + 16px);
+ }
+}
+
+/* Use the mobile viewport for the hero instead of exposing the next section. */
+@media(max-width:760px){
+ .home-page .banner-hero .banner-slide .banner-content {
+  min-height:calc(100svh - 64px - 44px - clamp(220px,43svh,330px));
+  box-sizing:border-box;
+  grid-template-rows:18px auto 1fr 44px;
+  padding:8px 20px 14px;
+ }
+ .home-page .banner-hero .banner-description {
+  min-height:0;
+ }
+}
