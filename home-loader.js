@@ -23,9 +23,12 @@
       [100, 'Tudo pronto!']
     ];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reduced ? 500 : 3200;
+    const totalDuration = 5000;
+    const fadeDuration = reduced ? 120 : 550;
+    const duration = totalDuration - fadeDuration;
     const began = performance.now();
     let lastPercent = -1;
+    let finishing = false;
 
     function drawParticles() {
       if (!ctx) return;
@@ -53,16 +56,20 @@
     addEventListener('resize', drawParticles, { passive: true });
 
     function finish() {
+      if (finishing) return;
+      finishing = true;
+      progress.style.transform = 'scaleX(1)';
+      progress.setAttribute('aria-valuenow', '100');
+      count.textContent = '100%';
+      status.textContent = 'Tudo pronto!';
       try { sessionStorage.setItem(key, '1'); } catch {}
       screen.classList.add('aha-loader-leaving');
       document.documentElement.classList.remove('aha-loader-active');
-      screen.addEventListener('transitionend', event => {
-        if (event.target === screen) screen.remove();
-      }, { once: true });
-      setTimeout(() => screen.remove(), reduced ? 150 : 700);
+      setTimeout(() => screen.remove(), Math.max(0, totalDuration - (performance.now() - began)));
       removeEventListener('resize', drawParticles);
     }
     function frame(now) {
+      if (finishing) return;
       const value = Math.min(100, Math.floor((now - began) / duration * 100));
       if (value !== lastPercent) {
         lastPercent = value;
@@ -74,6 +81,7 @@
       if (value < 100) requestAnimationFrame(frame);
       else finish();
     }
+    setTimeout(finish, duration);
     requestAnimationFrame(frame);
   });
 })();
