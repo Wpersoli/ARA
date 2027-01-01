@@ -13,10 +13,10 @@ html.aha-loader-skip .aha-loader{display:none}
 .aha-loader-url{display:inline-block;margin:10px 0 4px;padding:5px 12px;border:1px solid #40ef9e27;border-radius:100px;color:#9dbaa9;font-size:11px;letter-spacing:.04em}
 .aha-loader-radar{position:relative;width:clamp(182px,47vw,228px);height:clamp(182px,47vw,228px);margin:13px auto 14px;display:grid;place-items:center}
 .aha-loader-ring,.aha-loader-orbit,.aha-loader-core{position:absolute;border-radius:50%}
-.aha-loader-ring{inset:13%;border:1px solid #55fbb860;box-shadow:0 0 18px #34f59626;animation:aha-ring 3s ease-out infinite}
-.aha-loader-ring-two{animation-delay:1s}.aha-loader-ring-three{animation-delay:2s}
-.aha-loader-orbit{inset:6%;background:conic-gradient(from 0deg,transparent 0 48%,#0ea5a0 65%,#34f596 81%,transparent 100%);animation:aha-spin 5s linear infinite;opacity:.8;mask:radial-gradient(transparent 67%,#000 69%);-webkit-mask:radial-gradient(transparent 67%,#000 69%)}
-.aha-loader-core{inset:29%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#175a47,#08251d 72%);border:1px solid #42eea47a;box-shadow:0 0 30px #18df8740,inset 0 0 20px #42eea420;animation:aha-breathe 2.8s ease-in-out infinite}
+.aha-loader-ring{inset:29%;border:1.5px solid #34f596;box-shadow:0 0 18px #34f59680,inset 0 0 12px #34f59640;pointer-events:none;will-change:transform,opacity;animation:aha-ring 3.6s cubic-bezier(.16,.65,.35,1) infinite}
+.aha-loader-ring-two{animation-delay:1.2s}.aha-loader-ring-three{animation-delay:2.4s}
+.aha-loader-orbit{inset:18%;background:conic-gradient(from 0deg,transparent 0 15%,#10d876 28%,transparent 52%,#0ea5a0 78%,transparent 100%);animation:aha-spin 4s linear infinite;opacity:.9;will-change:transform;mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+.aha-loader-core{inset:29%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#175a47,#08251d 72%);border:1px solid #42eea47a;box-shadow:0 0 30px #18df8740,inset 0 0 20px #42eea420;will-change:transform;animation:aha-breathe 2.8s ease-in-out infinite}
 .aha-loader-core svg{width:51%;height:51%;fill:none;stroke:#effff5;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .aha-loader-core svg circle{fill:#34f596;stroke:none}
 .aha-loader-wa{position:absolute;top:5%;right:6%;width:45px;height:45px;display:grid;place-items:center;border:1px solid #50fbaa8c;border-radius:50%;background:#092b20;box-shadow:0 0 20px #2bf6956b;color:#6cffae;animation:aha-float 3s ease-in-out infinite}
@@ -27,7 +27,7 @@ html.aha-loader-skip .aha-loader{display:none}
 .aha-loader-progress{position:relative;width:100%;height:100%;border-radius:inherit;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#0ea5a0,#10d876,#a0ffc5);will-change:transform}
 .aha-loader-progress::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff8,transparent);transform:translateX(-100%);animation:aha-shimmer 1.5s linear infinite}
 .aha-loader-footer{position:absolute;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;letter-spacing:.05em;color:#a3c6b3}.aha-loader-footer i{width:7px;height:7px;border-radius:50%;background:#34f596;box-shadow:0 0 12px #34f596;animation:aha-breathe 2s ease-in-out infinite}
-@keyframes aha-ring{0%{opacity:.7;transform:scale(.65)}100%{opacity:0;transform:scale(1.28)}}
+@keyframes aha-ring{0%{opacity:.88;transform:scale(.92)}70%{opacity:.3}100%{opacity:0;transform:scale(2.25)}}
 @keyframes aha-spin{to{transform:rotate(360deg)}}
 @keyframes aha-breathe{50%{opacity:.7;transform:scale(1.06)}}
 @keyframes aha-float{50%{transform:translateY(-6px)}}
@@ -36,4 +36,4 @@ html.aha-loader-skip .aha-loader{display:none}
 @keyframes aha-particles{to{transform:translate3d(0,-12px,0);opacity:1}}
 @keyframes aha-shimmer{to{transform:translateX(100%)}}
 @media(max-width:420px){.aha-loader-card{padding:24px 20px;border-radius:20px}.aha-loader-radar{margin-block:10px}.aha-loader-footer{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.aha-loader *{animation:none!important}.aha-loader{transition-duration:.12s}}
+@media(prefers-reduced-motion:reduce){.aha-loader *{animation:none!important}.aha-loader{transition-duration:.12s}.aha-loader-ring-one{opacity:.55}.aha-loader-ring-two{opacity:.28;transform:scale(1.55)}.aha-loader-ring-three{opacity:.12;transform:scale(2.15)}}
